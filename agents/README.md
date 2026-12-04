@@ -15,7 +15,7 @@
 | Agent 05 | 미지정 | 비어 있음 | 추후 작성 |
 | Agent 07 | 다운로드 수신 정리 — Windows 다운로드 폴더를 재무(통장 · 카드 · 홈택스 · 계산서 · 구매증빙) · R&D(분석 원자료 · 세기원 결과 · Elicit · 논문) Drive 폴더로 자동 분류, 분석 원자료가 들어오면 Agent 02 시뮬레이터 데이터 갱신 호출 (15분, Windows) | 운영 중 | `AGENT-07-다운로드수신정리.md` |
 | Agent 08 | 맥 지시 수신 — 윈도우 Orca가 `mac-작업` 라벨 Issue로 지시하면 맥미니가 5분 안에 찾아 Orca 작업공간(사이드바 `①📥지시`)에서 Claude로 실행, 결과·PR을 Issue로 회신 (5분, Mac) | 운영 중 | `AGENT-08-맥지시수신.md` |
-| Agent 09 | ERP 전담 — 사내 ERP(cmpguide.com/erp) 개발 · 시험 · 배포 준비. 원본 `CMBIOPHARM/erp`(2026-12-04 rnd `사업/ERP/`에서 분리), 맥 사이드바 `②🧾` (지시 시). 연구개발 '일자별 연구조사' 탭은 맥 `com.cmbiopharm.rnd-daily`가 매일 20:40 · 07:30 갱신 | 운영 중 | `AGENT-09-ERP.md` |
+| Agent 09 | ERP 전담 — 사내 ERP(cmpguide.com/erp) 개발 · 시험 · 배포 준비. 원본 `CMBIOPHARM/erp`(2026-12-04 rnd `사업/ERP/`에서 분리), 맥 사이드바 `②🧾` (지시 시). 연구개발 '일자별 연구조사' 탭은 맥 `com.cmbiopharm.rnd-daily`가 매일 20:40 · 07:30 갱신, R&D 현황판 핵심 연구주제 주차별 달성도 기록 · 연구개발 화면 재배포는 `com.cmbiopharm.rnd-weekly`가 매주 월 08:30 | 운영 중 | `AGENT-09-ERP.md` |
 
 번호 메모: Agent 05 · 06은 `CMBIOPHARM/rnd`의 `agents/README.md`에서 문헌 · 특허 수집, 분석의뢰 관리로 쓰고 있다. 새 번호는 두 등록부를 함께 보고 정한다.
 
