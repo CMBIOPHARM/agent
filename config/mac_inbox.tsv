@@ -1,0 +1,5 @@
+# Agent 08 맥 지시 수신: 지시 Issue를 찾을 GitHub 저장소와 맥 작업본 경로
+# github_repo	relative_path(orca 루트 기준, Orca에 저장소로 등록되어 있어야 함)
+CMBIOPHARM/agent	agent
+CMBIOPHARM/rnd	rnd
+CMBIOPHARM/erp	erp

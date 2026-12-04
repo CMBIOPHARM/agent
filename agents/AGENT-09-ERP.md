@@ -1,0 +1,48 @@
+# Agent 09 — ERP 전담
+
+최상단 `AGENTS.md`를 상속한다. 충돌하면 최상단 규칙이 우선한다.
+
+## 1. 목적과 책임 범위
+
+- 사내 ERP `cmpguide.com/erp`(Cloudflare Worker `cmpguide-erp` · D1 `cmb-erp`, Access 잠금)의 개발 · 시험 · 배포 준비 · 문서를 전담한다.
+- 모듈: 구매 · 영업(견적 · 거래명세서 · 세금계산서) · 거래처 · CRM · 재고 · 생산 · 재무 · 인사(연차 · 결재) · 정부과제 · 연구개발 탭 · 품질문서.
+- 원본 저장소: `CMBIOPHARM/erp` (2026-12-04 `CMBIOPHARM/rnd`의 `사업/ERP/`에서 이력째 분리). 저장소 규칙은 그 저장소의 `AGENTS.md`, 기능 · 배포 기록은 `README.md`.
+
+## 2. 실행 조건과 주기
+
+- 대표 지시가 있을 때. 윈도우에서는 `CMBIOPHARM/erp`에 `mac-작업` 라벨 Issue로 맡기면 Agent 08이 맥에서 실행한다.
+- 정기 자동 실행은 없다. 정기 백업 등 자동화가 필요하면 역할 문서와 `config/`에 먼저 기록한다.
+
+## 3. 입력과 신뢰할 원본
+
+- 코드 · 문서: `CMBIOPHARM/erp` main.
+- 연구비 예산 · 계획의 기준은 `07. 구매관리/00. 연구비 원장 MASTER` xlsx. ERP와 숫자가 다르면 MASTER가 기준.
+- 연구개발 탭 화면 생성기: `CMBIOPHARM/rnd`(`scripts/dashboard`, `scripts/capsim`, `scripts/cmbind`).
+
+## 4. 출력과 저장 위치
+
+- 코드 · 문서 변경은 `CMBIOPHARM/erp` PR. 맥 작업본 `~/orca/erp`, 작업 worktree `~/orca/workspaces/erp/<작업>`.
+- 맥 Orca 사이드바 이름은 `②🧾`로 시작한다.
+
+## 5. 도구와 실행 환경
+
+- Python 3(배포 · 수신 창구 설정), Node(시험), Cloudflare API 토큰(저장소 밖 `~/.cloudflare_erp_token.txt`).
+
+## 6. 완료 기준과 검증
+
+- 바꾼 모듈의 `tests/*_test.mjs` 통과(전체 8묶음 기준 2026-12-04: 413건).
+- 운영 배포는 대표 승인 뒤 `python deploy_erp.py`, 배포 후 화면 확인 결과를 README 수정이력에 적는다.
+
+## 7. 로그 · 오류 보고
+
+- PR 본문과 README 수정이력에 변경 · 시험 결과 · 배포 여부를 남긴다. 맥 지시로 한 일은 Issue 댓글로 회신한다.
+
+## 8. 다른 에이전트와의 인계
+
+- Agent 07(다운로드 수신 정리)의 재무 자료 → ERP 재무 수신 창구(`/erp/ingest/finance`).
+- Agent 02 · rnd 시뮬레이터 → 연구개발 탭 화면. 생성기 수정은 rnd에서 한다.
+
+## 9. 금지 · 사람 판단
+
+- 대표 승인 없는 운영 배포, D1 데이터 실제 삭제, 권한 확대(개인정보 열람), 비밀값 커밋, `main` 직접 푸시.
+- 세금계산서 국세청 전송 · 유료 발행 API 연동 · 이카운트 전환은 대표 결정 사항.

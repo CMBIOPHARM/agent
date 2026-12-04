@@ -14,6 +14,8 @@
 | Agent 04 | 주간 업무지시·주간 요약 (토 10시 차주 지시 초안, 일 10시 주간 요약·차주 정리 초안) | 준비 | `CMBIOPHARM/rnd`의 `agents/AGENT-04-주간업무지시.md` |
 | Agent 05 | 미지정 | 비어 있음 | 추후 작성 |
 | Agent 07 | 다운로드 수신 정리 — Windows 다운로드 폴더를 재무(통장 · 카드 · 홈택스 · 계산서 · 구매증빙) · R&D(분석 원자료 · 세기원 결과 · Elicit · 논문) Drive 폴더로 자동 분류, 분석 원자료가 들어오면 Agent 02 시뮬레이터 데이터 갱신 호출 (15분, Windows) | 운영 중 | `AGENT-07-다운로드수신정리.md` |
+| Agent 08 | 맥 지시 수신 — 윈도우 Orca가 `mac-작업` 라벨 Issue로 지시하면 맥미니가 5분 안에 찾아 Orca 작업공간(사이드바 `①📥지시`)에서 Claude로 실행, 결과·PR을 Issue로 회신 (5분, Mac) | 운영 중 | `AGENT-08-맥지시수신.md` |
+| Agent 09 | ERP 전담 — 사내 ERP(cmpguide.com/erp) 개발 · 시험 · 배포 준비. 원본 `CMBIOPHARM/erp`(2026-12-04 rnd `사업/ERP/`에서 분리), 맥 사이드바 `②🧾` (지시 시) | 운영 중 | `AGENT-09-ERP.md` |
 
 번호 메모: Agent 05 · 06은 `CMBIOPHARM/rnd`의 `agents/README.md`에서 문헌 · 특허 수집, 분석의뢰 관리로 쓰고 있다. 새 번호는 두 등록부를 함께 보고 정한다.
 
@@ -49,6 +51,14 @@
 - 주간 정리 입력에는 대표가 매주 넣는 사내 카톡 백업(`09. 인사/01. 차주업무지시/사내 카톡 백업/`)의 지난주 대화가 포함된다. 대표 이행 지시는 앞쪽 대조 행과 뒤쪽 맨 앞 행으로 들어간다.
 - v1 발행: 대표가 v0 폴더에 첫 줄이 `v1발행`인 메모장(.txt)을 저장하면 launchd `com.cmbiopharm.weekly-release`(10분 주기)가 메모를 반영해 공유 드라이브 `업무일지/주간_업무중점/<주>/`에 `_vN.docx`를 발행하고 `<메모>_결과.txt`로 회신한다.
 
+## Agent 08 맥 지시 수신
+
+- 윈도우 Orca·휴대폰에서 `bash scripts/mac_inbox/send_to_mac.sh "제목" "지시"`(또는 `mac-작업` 라벨 Issue)를 만들면 맥미니 launchd `com.cmbiopharm.mac-inbox`가 5분마다 찾아 접수한다.
+- 대상 저장소는 `config/mac_inbox.tsv`, 허용 작성자·동시 진행 수는 `config/mac_inbox.conf`에서 관리한다.
+- 접수하면 `mac-진행중` 라벨을 붙이고 Orca 작업공간 `mac-issue-<번호>`(사이드바 `①📥 #번호 제목`)를 만들어 Claude를 실행한다. Claude는 `scripts/mac_inbox/prompt.md` 지침대로 작업하고 PR·완료 댓글을 남긴 뒤 `mac-완료`로 바꾼다. 병합은 대표가 한다.
+- 대표 판단이 필요하면 `mac-확인필요`로 묻는다. 댓글로 답하고 라벨을 떼면 같은 작업공간에서 이어서 시작한다.
+- 로그는 `~/Library/Logs/CMBIOPHARM/mac-inbox.log`에 남긴다.
+
 ## Mac launchd의 Google Drive 접근
 
 - launchd 작업은 권한 없이 `~/Library/CloudStorage`를 읽지 못한다. Drive를 쓰는 작업은 `scripts/macos_runner/build_drive_runner.sh`로 만든 `cmb-drive-runner`를 거쳐 실행하고, 이 실행기에만 전체 디스크 접근 권한을 준다.
@@ -81,3 +91,5 @@
 | 일시 | 작성 | 내용 |
 |---|---|---|
 | 2026-12-04 10:00 | 페 총괄(Claude Opus 5.5) | Agent 07(다운로드 수신 정리) 등록, rnd 등록부와 번호 겹침 메모. 수정이력 표 신설 |
+| 2026-12-04 12:00 | 페 총괄(Claude Opus 5.5) | Agent 08(맥 지시 수신) 등록. Orca 사이드바를 업무 구분(①지시 ②ERP ③재무 ④R&D ⑤품질 ⑥업무일지 ⑦맥운영 ⑧보관)으로 정리 |
+| 2026-12-04 12:30 | 페 총괄(Claude Opus 5.5) | Agent 09(ERP 전담) 등록 — 전용 저장소 `CMBIOPHARM/erp` 분리, 통합 감시 · 맥 지시 수신 대상에 추가 |
