@@ -180,3 +180,29 @@ class Move(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Inboxes(Base):
+    def test_call_recording_goes_to_its_own_folder(self):
+        p = self.put("통화 녹음 세무사 실장님_261201_134857.txt", "통화 내용")
+        self.assertIsNone(intake.classify(p, self.rules, WHEN))
+        self.assertTrue(intake.fallback_dir(self.rules, p).endswith("11_통화녹음"))
+
+    def test_kakao_inbox_sorted_with_own_log(self):
+        kakao = os.path.join(self.tmp.name, "카카오톡 받은 파일")
+        os.makedirs(kakao)
+        with open(os.path.join(kakao, "261130A_PSA.xlsx"), "w") as f:
+            f.write("x")
+        with open(os.path.join(kakao, "메모.docx"), "w") as f:
+            f.write("y")
+        rows, sim = intake.run(dict(self.rules, downloads=kakao), out=lambda *a: None)
+        self.assertTrue(os.path.exists(os.path.join(self.kb, "Analysis_Raw", "261130A", "261130A_PSA.xlsx")))
+        self.assertTrue(os.path.exists(os.path.join(kakao, "02_한글_워드", "메모.docx")))
+        self.assertTrue(os.path.exists(os.path.join(kakao, intake.LOG_NAME)))
+        self.assertFalse(os.path.exists(os.path.join(self.dl, intake.LOG_NAME)))
+        self.assertTrue(sim)
+
+    def test_load_rules_lists_downloads_first(self):
+        r = intake.load_rules()
+        self.assertEqual(r["inboxes"][0], r["downloads"])
+        self.assertTrue(any(x.endswith("카카오톡 받은 파일") for x in r["inboxes"]))

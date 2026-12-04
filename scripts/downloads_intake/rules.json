@@ -1,6 +1,7 @@
 {
   "_note": "Agent 07 다운로드 수신 정리 규칙. 경로의 ~ 는 사용자 홈. 순서대로 처음 맞는 규칙을 쓴다.",
   "downloads": "~/Downloads",
+  "inboxes": ["~/Documents/카카오톡 받은 파일"],
   "min_age_minutes": 20,
   "roots": {
     "my": "G:/내 드라이브",
@@ -33,6 +34,9 @@
     "08_메일": [".eml", ".msg"],
     "09_압축": [".zip", ".7z", ".rar", ".egg", ".alz", ".tar", ".gz"],
     "10_기타": ["*"]
+  },
+  "fallback_name": {
+    "11_통화녹음": "^통화 녹음"
   },
   "sim_hook": {
     "enabled": true,
