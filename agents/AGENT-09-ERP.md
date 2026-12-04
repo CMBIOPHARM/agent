@@ -103,3 +103,12 @@
 - **자동으로 '구할 수 없음'을 정하지 않는다.** 자동은 회색 '받기 어려울 수 있음'(요청 후 3주 · DOI 없음) 힌트만. PDF가 들어오면(화면 올리기 · Paper_RAW) 체크돼 있어도 자동으로 '확보'. 대체(무료 전문 리뷰) 추천은 체크된 논문에만.
 - 확보율 분모 = 출처 · 요청 논문 중 구할 수 없음이 아닌 것. 자동 수집 미요청은 분모 밖 "자동 수집 미요청 n편(금요일마다 20편씩 요청 대상)"으로 따로 보인다.
 - 원본: ERP `AGENTS.md` 12항 · `README.md` '구할 수 없음 체크 · 매일 갱신' 절, rnd `agents/AGENT-05-문헌특허수집.md` §10 · `scripts/dashboard/README.md` 집계 규칙.
+
+## 15. '논문 원문 확보' 탭 — 요청목록 원천 · 요청 칸 · 자동 추적 상시 규칙 (대표 지시 2026-12-04, agent#53)
+
+- **요청목록 원천 = rnd `논문/원문확보/원문확보_요청목록.json` 하나**(요청ID `R0001…`; 옛 Drive xlsx R0001–R0043 + 옛 레포 OR 목록 23건 → R0044–R0066 이관, Drive xlsx는 이관 때 사본으로 동결). 읽기 · 쓰기는 rnd `scripts/paper_request/request_ledger.py`로만 하고 사람이 손으로 고치지 않는다.
+- **추가하는 곳**: ① 모든 에이전트가 대화 중 원문이 필요한 문헌을 찾으면 rnd `scripts/paper_request_add.py`(표준 라이브러리, 윈도우 · 맥, DOI 중복 건너뜀, 그 파일 하나만 rnd main 커밋) ② 맥 대화 기록 수집기 `scripts/paper_request/collect_conversations.py`(LaunchAgent `com.cmbiopharm.paper-request-collect` 1시간 — 윈도우 PC 대화 기록 저장소 `CMBIOPHARM/agent-conversations`를 pull 해 처리 커밋 뒤 새 답변만, `claude -p` 판정 + Crossref 확인, `요청 문서` = '대화: 세션 · 날짜'. 윈도우 쪽 수집기는 두지 않는다) ③ Agent 05 금요일 요청.
+- **비공개 보호**: 밖으로 나가는 것은 서지 + '찾을 데이터' 한 줄뿐. 대화 원문 · 사내 수치 · 배치 ID · 단가 · 고객사명(denylist)이 섞이면 기록하지 않는다. 대화 원문은 레포 · 이슈 · 로그에 남기지 않는다.
+- **추적**: 맥 paper-auto(1시간)가 PDF가 들어온 요청 → 확보, 분석 카드가 생긴 것 → 반영완료로 바꾸고, '요청' 중 오픈액세스 PDF는 한 번에 5편까지 받아 원문확보 폴더에 넣는다. 원천이 바뀌면 다음 실행이 ERP를 다시 배포한다(재배포 지문에 요청목록 포함).
+- **화면**: 미확보 목록에 우선 · 요청일 · 요청 문서 · 원문 링크(🆓) · 찾을 데이터, 상태 거르기, '요청' 14일 넘으면 빨간 표시('14일 넘은 요청만' 거르기). 사람은 '요청' 줄의 PDF만 올린다. 요청을 ERP D1에 따로 적재하거나 xlsx · 시트를 다시 원천으로 만들지 않는다.
+- 원본: ERP `AGENTS.md` 13항 · `README.md` '요청목록 원천' 절, rnd `scripts/paper_request/README.md`.

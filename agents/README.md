@@ -98,3 +98,4 @@
 | 2026-12-04 18:15 | 맥미니 Agent 08(Claude Opus 5.5) | agent#40: ERP 연구개발 '보유 논문 · 분석 데이터' 탭(논문 원문 확보 옆) 화면 구성 · 자동 갱신(paper-auto → rnd `논문/paper_library.json`) · 유출 검사 상시 규칙(`AGENT-09-ERP.md` §12) |
 | 2026-12-04 18:50 | 맥미니 Agent 08(Claude Opus 5.5) | agent#41: 논문 근거 DB(rnd `data/evidence/`) · ERP 연구개발 '근거 찾기'(DOE 추천 버튼 · 맥 Claude 세 구분 답 · LaunchAgent `com.cmbiopharm.evidence-ask`) · '연구 판단 · DOE · 대외 자료 전에 근거 DB 먼저 조회' 상시 규칙(`AGENT-09-ERP.md` §13) |
 | 2026-12-04 19:00 | 맥미니 Agent 08(Claude Opus 5.5) | agent#42: rnd Agent 05 야간 문헌 수집 맥 가동(`com.cmbiopharm.lit-nightly` 02:00) · ERP 논문 원문 확보 탭 매일 갱신(`com.cmbiopharm.rnd-daily-deploy` 02:30) · '구할 수 없음' 수동 체크 상시 규칙(`AGENT-09-ERP.md` §14) |
+| 2026-12-04 19:50 | 맥미니 Agent 08(Claude Opus 5.5) | agent#53: 원문 요청목록 단일 원천(rnd `논문/원문확보/원문확보_요청목록.json`) · 대화 중 기록 도구(`paper_request_add.py`) 규칙을 최상단 `AGENTS.md` 파일과 산출물에 추가, `AGENT-09-ERP.md` §15(요청 칸 · 거르기 · 14일 · paper-auto 추적) |
