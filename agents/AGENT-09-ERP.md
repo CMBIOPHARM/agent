@@ -60,3 +60,12 @@
 - 문헌감시 일일 수집 · 야간 문헌 · Elicit 정리 · 논문 자동 반영 · 논문 분석 카드 같은 연구조사 산출물은 연구 레포에 md로 커밋하면 그날 항목에 자동으로 들어온다. 새 원천을 붙이려면 ERP `rnd_daily/collect_rnd_daily.py`를 고치고 `bash rnd_daily/register_rnd_daily_mac.sh`로 다시 등록한다(맥 사본 `~/Library/Application Support/CMBIOPHARM/rnd-daily/bin/`).
 - 소급: `python3 rnd_daily/collect_rnd_daily.py --since YYYY-MM-DD --force`. 기록 · 상태: `rnd-daily/run.log` · `last_run.json` · `sent.json`.
 - 원본: ERP 저장소 `README.md` '일자별 연구조사' 절 · `AGENTS.md` 8항, 수집기 docstring · 프롬프트.
+
+## 11. 연구개발 'R&D 현황판' 구조 상시 규칙 (대표 지시 2026-12-04, agent#35)
+
+- **메인 = 핵심 연구주제 달성도.** R&D 현황판(`/erp/rnd/dashboard`) 첫 화면은 주제당 카드 하나(목표 대비 현재 최고 실측값 진행 막대 · 큰 숫자 · 실측 3점 이상이면 최근 추이 선그래프 · 다음 할 일)와 맨 위 요약 한 줄 "핵심 주제 n개 중 달성 a · 근접 b · 미달 c"다. 그 아래 기존 누적 수 칸 · 갱신 상태 · 차트는 그대로 둔다.
+- **메인에 '논문 원문 확보' 영역(확보율 · 상태별 수 · 미확보 목록 · 원문 확보 요청 칸)을 다시 만들지 않는다 — 중제목 '논문 원문 확보' 탭과 중복.** 그 내용은 탭(`/erp/rnd/papers`, 생성기 `--part papers` 화면)에서만 본다.
+- 생성: rnd `scripts/dashboard/build_dashboard.py --part main`(메인) · `--part papers`(논문 탭)을 ERP `build_rnd_pages.py`가 배포 때마다 돌린다. 메인에 원문 확보 영역이 섞여 오면 `build_rnd_pages.py`가 그 화면을 실패로 처리한다. Drive 단독본(`--part all`)은 탭이 없으므로 전부 싣는다.
+- 주제 · 목표의 원본은 rnd `scripts/dashboard/core_topics.json`. 주제와 목표값은 rnd에 이미 있는 문서(설계서 · 계획서 · 과제 성과지표 · 고객 규격)에서만 옮기고 `target_source`에 경로를 적는다. 맥이 목표를 지어내지 않는다 — 문서에 없으면 `target: null`(화면 '목표 미정', 회색 점선 막대)로 두고 대표에게 묻는다.
+- 현재값: 실측 기록(연구일지 · 배치 결과 md)은 같은 파일 `series`에 로트 · 날짜 · 근거 경로와 함께 더하고, CaPSim 사내 실측(`scripts/capsim/data/inhouse.json`)에 있는 지표는 `auto` 규칙으로 생성 때마다 자동으로 읽는다. 새 실측이 연구일지에 들어오면 그 주제 `series`에 한 줄을 더하는 것이 갱신 방법이다.
+- 원본: ERP 저장소 `README.md` '연구개발 화면' 절 · `AGENTS.md` 9항, rnd `scripts/dashboard/README.md` '핵심 연구주제 달성도' 절.
