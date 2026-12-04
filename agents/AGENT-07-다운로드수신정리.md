@@ -82,6 +82,7 @@ Git에 올리는 것은 이 문서와 `scripts/downloads_intake/` 코드뿐이�
 
 ## 8. 인계
 
+- **드라이브 → 맥이 ERP 반영**: 이 작업이 `10. 통장내역` · `08. 송금관리/<연도>`로 옮긴 통장 · 카드 · 홈택스 파일은 맥 `com.cmbiopharm.finance-ingest`(30분)가 읽어 ERP 재무(`/erp/ingest/finance`)에 넣는다. 이 작업(`intake.py`)은 고치지 않고 토큰도 두지 않는다(agent#30, erp `finance_drive_ingest.mjs`)
 - Agent 02: 시뮬레이터 데이터 재생성 · 게이트 · 커밋(위 §5)
 - Agent 05: `Paper_RAW/_다운로드_수신함/` 원문의 주제 폴더 반입
 - Agent 06: `KICET/결과/`에 들어온 결과로 현황표 `결과수령` 갱신
@@ -110,3 +111,4 @@ Git에 올리는 것은 이 문서와 `scripts/downloads_intake/` 코드뿐이�
 |---|---|---|
 | 2026-12-04 10:00 | 페 총괄(Claude Opus 5.5) | 신설 (사용자 12-04 지시). 분류기 · 테스트 18건 · 작업 스케줄러 등록기 · Agent 02 연결 |
 | 2026-12-04 10:40 | 페 총괄(Claude Opus 5.5) | 대표 승인으로 시뮬레이터 연결 live 전환, 실행 기록 추가 |
+| 2026-12-04 14:30 | 페 총괄(Claude Opus 5.5, 맥) | agent#30: 인계에 '드라이브 → 맥이 ERP 재무 반영' 추가 |
