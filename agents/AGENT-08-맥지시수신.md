@@ -6,13 +6,14 @@
 
 - 윈도우 Orca(또는 휴대폰·다른 기기)에서 맥미니에 맡길 작업을 GitHub Issue로 지시하면, 맥미니가 자동으로 찾아 Orca 작업공간에서 실행한다.
 - 맥미니 Orca 사이드바 `①📥지시` 그룹에 지시별 작업공간이 생기므로 진행 상황을 화면에서 바로 볼 수 있다.
+- 2026-12-04부터 `project` 저장소의 이전 수신기 `com.cmbiopharm.request-runner`(`사업/자동화/맥미니/cmb_request_runner.sh`, 10분 주기 헤드리스 `claude -p`)를 대체한다. 같은 `mac-작업` 라벨을 쓰므로 두 수신기를 함께 등록하지 않는다. 이전 스크립트와 `send_mac_request.sh`는 지우지 않고 남겨 두며, 보내는 쪽은 둘 다 그대로 쓸 수 있다.
 - 이 에이전트(수신 스크립트)는 접수와 작업공간 시작만 한다. 실제 작업·커밋·PR은 작업공간의 Claude가 하고, 병합은 대표가 한다.
 
 ## 2. 실행 조건과 주기
 
 - launchd `com.cmbiopharm.mac-inbox`가 5분마다 `scripts/mac_inbox/run_mac_inbox.sh`를 실행한다(기본 저장소 `~/orca/agent` main의 스크립트).
 - 등록·해제: `bash scripts/install_mac_inbox.sh` / `bash scripts/install_mac_inbox.sh --remove`. 등록할 때 대상 저장소에 `mac-*` 라벨을 만든다.
-- Orca 앱이 꺼져 있으면 건너뛰고 다음 점검에서 다시 시도한다.
+- Orca 앱이 꺼져 있으면 건너뛰고 다음 점검에서 다시 시도한다. 이전 수신기와 달리 Orca가 켜져 있어야 지시가 처리된다.
 
 ## 3. 입력과 신뢰할 원본
 
