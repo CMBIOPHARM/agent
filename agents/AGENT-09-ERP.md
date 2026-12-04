@@ -70,3 +70,17 @@
 - 주제 · 목표의 원본은 rnd `scripts/dashboard/core_topics.json`. 주제와 목표값은 rnd에 이미 있는 문서(설계서 · 계획서 · 과제 성과지표 · 고객 규격)에서만 옮기고 `target_source`에 경로를 적는다. 맥이 목표를 지어내지 않는다 — 문서에 없으면 `target: null`(화면 '목표 미정', 회색 점선 막대)로 두고 대표에게 묻는다.
 - 현재값: 실측 기록(연구일지 · 배치 결과 md)은 같은 파일 `series`에 로트 · 날짜 · 근거 경로와 함께 더하고, CaPSim 사내 실측(`scripts/capsim/data/inhouse.json`)에 있는 지표는 `auto` 규칙으로 생성 때마다 자동으로 읽는다. 새 실측이 연구일지에 들어오면 그 주제 `series`에 한 줄을 더하는 것이 갱신 방법이다.
 - 원본: ERP 저장소 `README.md` '연구개발 화면' 절 · `AGENTS.md` 9항, rnd `scripts/dashboard/README.md` '핵심 연구주제 달성도' 절.
+
+## 13. 연구개발 '근거 찾기' · 근거 DB 상시 규칙 (대표 지시 · 확정 2026-12-04, agent#41)
+
+(§12는 agent#40 '보유 논문 · 분석 데이터' 절 — 병합 순서에 따라 번호가 비어 보일 수 있다.)
+
+- **연구 판단 · DOE · 대외 자료 작성 전에 근거 DB를 먼저 조회한다.** 근거 DB = rnd `data/evidence/`(논문 카드 · 수치 근거, 형식 · 규칙은 rnd `data/evidence/README.md`). 조회는 ERP 연구개발 **'근거 찾기'**(`/erp/rnd/evidence`, 하위 메뉴 '인허가 현황판' 다음) 또는 rnd `python scripts/evidence/ask_evidence.py "질문"`.
+- 공정설계서 · DOE 초안을 만들면 저장 직후 rnd `python scripts/evidence/doe_recommend.py "목표 질문" --attach 초안.md`로 **문헌 근거 추천 조건표**(문헌상 잘 된 조건 범위 · 근거 상위 5개 · 같은 속성 사내 실측)를 붙인다. ERP '근거 찾기' 창의 **'DOE 추천'** 버튼도 같은 표를 만든다.
+- 답 형식은 rnd CLAUDE.md 세 구분: **[문헌]** 논문 · DOI · 원문 문장 · 쪽 / **[우리 데이터]** rnd 실측 경로 · 로트 / **[AI 추론]** 확신도(높음 · 중간 · 낮음). 문헌값은 사내 실측보다 낮은 신뢰, 사내 실측과 부딪히면 '충돌'로 표시한다. 답의 [문헌] · [우리 데이터] 줄은 근거 DB · 연구 기록에 실제로 있는 id만 남긴다(지어낸 근거는 버림).
+- 처리: 화면이 질문을 D1 `evidence_questions`에 저장 → 맥 LaunchAgent **`com.cmbiopharm.evidence-ask`**(2분마다, erp `evidence_ask/answer_evidence_mac.py`)가 `/erp/ingest/evidence`로 가져가 rnd 기본 클론의 `ask_evidence.py`(claude -p, 도구 · MCP 없음)로 답을 만들어 돌려준다. 3번 실패하면 화면에 '실패'. 기록 `~/Library/Application Support/CMBIOPHARM/evidence-ask/`. 등록은 ERP 배포 뒤 `bash evidence_ask/register_evidence_ask_mac.sh --check` → 등록.
+- 근거 DB는 배포 때 Worker에 고정된다(`build_rnd_pages.py` → `_rnd/evidence.json`). rnd paper-auto(4-3 단계)가 근거 DB를 바꾸면 그 파일만 커밋하고 ERP를 다시 배포한다. 같은 실행에서 CMBind 레진 문헌 수치(`evidence_feed`)도 공급하며, 사내 실측 재현이 0.3 %p 넘게 나빠지거나 unittest가 깨지면 되돌린다.
+- **사내 전용 — 외부 반출 금지**(제알바 등 포함). 근거 DB · 답에는 사내 실측 · 고객명 · 공정 조건이 있다. ERP Access 밖으로 내보내는 API · 링크 · 내보내기를 만들지 않는다. 대외 자료(제품 규격 · 인허가 · 투자자)에는 rnd `data/evidence/public_refs/<주제>.md`(DOI가 있는 공개 문헌만, 유출 검사 통과)만 쓴다.
+- 경쟁 제품 · 기술 비교(rnd `data/evidence/competitors.md`): 해외 · 국내 제품 대비 우리 칸은 **'재현 수준 · 같은 급 · 비교 시험 전'**만 쓴다. **'더 좋다 · 우수 · 능가 · best' 류 금지**, 줄마다 출처.
+- 2단계(Claude 표 · 그림 · 스캔 추출)와 3단계(결정 기록)는 설계만 되어 있다(rnd `data/evidence/설계_2-3단계.md`). 실행 · 결제 · ERP 새 표는 대표 결정 뒤.
+- 원본: ERP `README.md` '근거 찾기' 절 · `AGENTS.md` 10항, rnd `data/evidence/README.md` · `AGENTS.md` '근거 DB' 절.
