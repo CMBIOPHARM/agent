@@ -17,7 +17,7 @@
 
 ## 3. 입력과 신뢰할 원본
 
-- 대상 저장소: `config/mac_inbox.tsv` (현재 `CMBIOPHARM/agent`, `CMBIOPHARM/rnd`). 새 저장소는 맥 Orca에 저장소로 등록한 뒤 이 표에 추가한다.
+- 대상 저장소: `config/mac_inbox.tsv` (현재 `agent`, `rnd`, `erp`, `project` — 모두 맥 Orca에 저장소로 등록됨). 새 저장소는 맥 Orca에 저장소로 등록한 뒤 이 표에 추가한다.
 - 지시: 대상 저장소의 열린 Issue 중 `mac-작업` 라벨이 있고 상태 라벨이 없는 것. 오래된 번호부터 접수한다.
 - 허용 작성자: `config/mac_inbox.conf`의 `MAC_INBOX_ALLOWED_AUTHORS`(기본 `CMBIOPHARM`). 다른 계정의 Issue는 실행하지 않고 `mac-보류`로 표시한다.
 
