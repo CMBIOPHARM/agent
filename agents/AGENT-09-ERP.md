@@ -39,7 +39,7 @@
 
 ## 8. 다른 에이전트와의 인계
 
-- Agent 07(다운로드 수신 정리)의 재무 자료 → ERP 재무 수신 창구(`/erp/ingest/finance`).
+- Agent 07(다운로드 수신 정리)이 드라이브 재무 폴더로 옮긴 자료 → 맥 `com.cmbiopharm.finance-ingest`(erp `finance_drive_ingest.mjs`, 30분)가 ERP 재무 수신 창구(`/erp/ingest/finance`)로 보낸다(agent#30). 읽기 규칙은 화면과 같은 `finance_parse.js`.
 - Agent 02 · rnd 시뮬레이터 → 연구개발 탭 화면. 생성기 수정은 rnd에서 한다.
 
 ## 9. 금지 · 사람 판단
