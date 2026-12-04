@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# claude 실행 래퍼: 헤드리스 토큰 파일이 있으면 CLAUDE_CODE_OAUTH_TOKEN 으로 넣고 claude 를 그대로 실행한다.
+# Orca 터미널처럼 실행기 환경변수가 전달되지 않는 곳에서 쓴다. 예: cmb-claude --dangerously-skip-permissions "지시"
+set -uo pipefail
+export PATH="${HOME}/.local/bin:/opt/homebrew/bin:/usr/local/bin:${PATH}"
+# shellcheck source=claude_token.sh
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/claude_token.sh"
+cmb_load_claude_token
+exec claude "$@"

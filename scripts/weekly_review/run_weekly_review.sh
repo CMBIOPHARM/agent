@@ -10,6 +10,9 @@ export GIT_TERMINAL_PROMPT=0
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_dir="$(cd -- "${script_dir}/../.." && pwd)"
+# 헤드리스 토큰 파일(~/.cmb_claude_oauth_token.txt)이 있으면 claude -p 가 로그인 키체인 대신 그 토큰을 쓴다.
+# shellcheck source=../macos_runner/claude_token.sh
+source "${repo_dir}/scripts/macos_runner/claude_token.sh" && cmb_load_claude_token
 conf="${repo_dir}/config/daily_worklog.conf"
 people="${repo_dir}/config/daily_worklog_people.tsv"
 drive_root="${HOME}/Library/CloudStorage/GoogleDrive-jpark@cmbiopharm.com"
