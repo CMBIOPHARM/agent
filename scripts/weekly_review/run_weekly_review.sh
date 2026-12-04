@@ -78,6 +78,9 @@ fi
 if [[ "${mode}" == "live" ]]; then
   [[ -d "${drive_root}/${DRAFT_DIR}" ]] || fail "v0 저장 위치 없음(마운트 확인): ${drive_root}/${DRAFT_DIR}"
   dest_dir="${drive_root}/${DRAFT_DIR}/${next_monday}주"
+  # 대표 지시(2026-12-04): 메모 없이도 v0을 공유 드라이브 주간_업무중점/<주>/에 함께 올린다. v1 이상은 메모 규칙 그대로.
+  share_dir="${drive_root}/${SHARE_DIR}/주간_업무중점/${next_monday}주"
+  [[ -d "${drive_root}/${SHARE_DIR}" ]] || fail "공유 드라이브 위치 없음(마운트 확인): ${drive_root}/${SHARE_DIR}"
 else
   dest_dir="${state_dir}/out/${next_monday}주"
 fi
@@ -112,6 +115,20 @@ while IFS=$'\t' read -r name title _rest; do
     failures=$((failures + 1)); continue
   fi
   log "SAVE [${name}] ${final}"
+
+  if [[ "${mode}" == "live" ]]; then
+    share_docx="${run_dir}/${name}.share.docx"
+    if ! /usr/bin/python3 -I "${script_dir}/render_weekly_docx.py" --json "${run_dir}/${name}.json" \
+        --name "${name}" --title "${title}" --next-monday "${next_monday}" --output "${share_docx}" \
+        --label "v0 · 대표 검토 전 초안 · $(date '+%Y-%m-%d')" >/dev/null \
+      || ! shared="$(/usr/bin/python3 -I "${repo_dir}/scripts/daily_worklog/publish_summary.py" --make-dir \
+        --markdown "${share_docx}" --dest-dir "${share_dir}" --stem "${next_monday}주_주간정리_${name}" | tail -n 1)" \
+      || [[ ! -f "${shared}" ]]; then
+      log "FAIL [${name}] 공유 드라이브 v0 저장 실패. 내 드라이브 v0은 저장됨"
+      failures=$((failures + 1)); continue
+    fi
+    log "SHARE [${name}] ${shared}"
+  fi
 done < "${people}"
 
 if [[ "${failures}" -gt 0 ]]; then
