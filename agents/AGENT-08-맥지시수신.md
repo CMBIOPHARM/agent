@@ -14,6 +14,16 @@
 - launchd `com.cmbiopharm.mac-inbox`가 5분마다 `scripts/mac_inbox/run_mac_inbox.sh`를 실행한다(기본 저장소 `~/orca/agent` main의 스크립트).
 - 등록·해제: `bash scripts/install_mac_inbox.sh` / `bash scripts/install_mac_inbox.sh --remove`. 등록할 때 대상 저장소에 `mac-*` 라벨을 만든다.
 - Orca 앱이 꺼져 있으면 건너뛰고 다음 점검에서 다시 시도한다. 이전 수신기와 달리 Orca가 켜져 있어야 지시가 처리된다.
+- 작업 Claude는 `orca worktree create`(에이전트 없이)로 작업공간을 만든 뒤 `orca terminal create`로 `scripts/macos_runner/cmb-claude --dangerously-skip-permissions`를 띄운다. Orca 터미널은 로그인 셸이라 수신 스크립트의 환경변수가 전달되지 않으므로, 래퍼가 헤드리스 토큰 파일을 직접 읽는다(아래 2-1).
+
+### 2-1. 헤드리스 Claude 토큰 (2026-12-04, #24)
+
+- 맥 무인 실행(Agent 08 작업 Claude, Agent 03 `claude -p`)은 `claude setup-token`으로 만든 장기 토큰을 쓴다. 로그인 키체인 세션은 만료(`Warning: this sign-in ends …`)되고 잠금 화면에서 멈출 수 있다.
+- 토큰 파일: `~/.cmb_claude_oauth_token.txt`(권한 600, `sk-ant-oat`로 시작). Git·Drive·Issue에 값을 남기지 않는다.
+- 저장(대표가 맥 터미널에서 1회): `claude setup-token` → 출력된 토큰 복사 → `bash ~/orca/agent/scripts/macos_runner/save_claude_token.sh`에 붙여넣기. 기존 파일은 날짜 붙은 `.bak`으로 보존하고, 토큰만으로 응답하는지·만료 경고가 사라졌는지 바로 시험한다.
+- 로더: `scripts/macos_runner/claude_token.sh`(`cmb_load_claude_token`) — 파일이 있고 형식이 맞으면 `CLAUDE_CODE_OAUTH_TOKEN`으로 내보낸다. 파일이 없거나 형식이 틀리면 아무것도 바꾸지 않아 기존 로그인 키체인으로 동작한다. 이미 환경변수가 있으면 덮어쓰지 않는다. 값은 출력하지 않는다.
+- 연결된 곳: `cmb-claude` 래퍼(Agent 08), `run_daily_worklog.sh`, `run_weekly_review.sh`, `run_release_watch.sh`(Agent 03). 다른 저장소(`project`의 공고 모니터링·b2b 등)는 각 저장소에서 같은 방식으로 연결한다.
+- 토큰 유효기간(약 1년)이 끝나면 같은 절차로 다시 저장한다.
 
 ## 3. 입력과 신뢰할 원본
 

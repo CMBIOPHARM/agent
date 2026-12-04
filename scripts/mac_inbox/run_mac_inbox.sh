@@ -20,6 +20,7 @@ orca_root="${CMBIOPHARM_ORCA_ROOT:-${HOME}/orca}"
 registry="${control_repo}/config/mac_inbox.tsv"
 conf="${control_repo}/config/mac_inbox.conf"
 prompt_template="${script_dir}/prompt.md"
+claude_wrapper="${control_repo}/scripts/macos_runner/cmb-claude"
 state_dir="${orca_root}/state/mac-inbox"
 log_dir="${HOME}/Library/Logs/CMBIOPHARM"
 log_file="${log_dir}/mac-inbox.log"
@@ -68,6 +69,7 @@ for tool in gh jq orca claude git; do
 done
 [[ -f "${registry}" ]] || { log "FAIL 등록부 없음: ${registry}"; exit 1; }
 [[ -f "${prompt_template}" ]] || { log "FAIL 프롬프트 없음: ${prompt_template}"; exit 1; }
+[[ -x "${claude_wrapper}" ]] || { log "FAIL claude 래퍼 없음·실행 불가: ${claude_wrapper}"; exit 1; }
 
 if ! orca status 2>/dev/null | grep -q '^runtimeReachable: true'; then
   log "SKIP Orca 실행 환경에 연결할 수 없음(앱이 꺼져 있음?). 다음 점검에서 다시 시도"
@@ -186,23 +188,28 @@ while IFS=$'\t' read -r repo rel extra; do
 
     prompt="$(render_prompt "${repo}" "${number}" "${title}" "${mode}")"
     display="①📥 #${number} $(short_title "${title}")"
+    prompt_file="${state_dir}/${key}.prompt.txt"
+    printf '%s\n' "${prompt}" > "${prompt_file}"
+    # Orca 터미널(로그인 셸)에는 이 스크립트의 환경변수가 전달되지 않으므로, 헤드리스 토큰 파일을 읽는 래퍼로 claude를 띄운다.
+    agent_cmd="'${claude_wrapper}' --dangerously-skip-permissions \"\$(cat '${prompt_file}')\""
     ok=0
     if [[ "${mode}" == "새 지시" ]]; then
       if out="$(orca worktree create --repo "path:${repo_path}" --name "mac-issue-${number}" \
-          --issue "${number}" --agent claude --prompt "${prompt}" --no-parent --setup skip \
+          --issue "${number}" --no-parent --setup skip \
           --comment "윈도우 지시 ${repo}#${number}" --json 2>&1)"; then
         wt_path="$(jq -r '.result.worktree.path // empty' <<<"${out}" 2>/dev/null)"
         if [[ -n "${wt_path}" ]]; then
           printf '%s\n' "${wt_path}" > "${state_dir}/${key}.path"
           orca worktree set --worktree "path:${wt_path}" --display-name "${display}" --unread --json >/dev/null 2>&1 || true
-          ok=1
+          if out="$(orca terminal create --worktree "path:${wt_path}" --title "지시 #${number}" \
+              --command "${agent_cmd}" --json 2>&1)"; then
+            ok=1
+          fi
         fi
       fi
     else
-      prompt_file="${state_dir}/${key}.prompt.txt"
-      printf '%s\n' "${prompt}" > "${prompt_file}"
       if out="$(orca terminal create --worktree "path:${wt_path}" --title "지시 #${number} 이어서" \
-          --command "claude --dangerously-skip-permissions \"\$(cat '${prompt_file}')\"" --json 2>&1)"; then
+          --command "${agent_cmd}" --json 2>&1)"; then
         orca worktree set --worktree "path:${wt_path}" --unread --json >/dev/null 2>&1 || true
         ok=1
       fi
