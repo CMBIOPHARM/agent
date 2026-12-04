@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Agent 03 주간 정리 v0(Word)를 매주 일요일 10:00 KST LaunchAgent로 등록하거나 해제한다.
+# 주간 업무중점 초안(Agent 03 · 04)을 LaunchAgent 하나(com.cmbiopharm.weekly-review)로 등록하거나 해제한다.
+# config/daily_worklog.conf 의 WEEKLY_OUTPUT=erp(agent#46): 토 · 일 10:00 KST 두 번(ERP 초안 → 일요일 갱신)
+# WEEKLY_OUTPUT=drive(이전): 일요일 10:00 한 번(Word v0)
 set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,8 +31,15 @@ fi
 mkdir -p "${HOME}/Library/LaunchAgents" "${log_dir}"
 launchctl bootout "${domain}" "${plist}" 2>/dev/null || true
 
-# 일요일(0) 10:00. Mac 시간대는 Asia/Seoul이어야 한다.
-schedule='{"Weekday":0,"Hour":10,"Minute":0}'
+# Mac 시간대는 Asia/Seoul이어야 한다. 토(6) · 일(0) 10:00 — 같은 작업 하나에 시각 두 개(중복 등록 금지)
+WEEKLY_OUTPUT=drive
+# shellcheck source=/dev/null
+source "${script_dir}/../../config/daily_worklog.conf"
+if [[ "${WEEKLY_OUTPUT:-drive}" == "erp" ]]; then
+  schedule='[{"Weekday":6,"Hour":10,"Minute":0},{"Weekday":0,"Hour":10,"Minute":0}]'; when="토 · 일 10:00, ERP 주간 업무중점 초안"
+else
+  schedule='{"Weekday":0,"Hour":10,"Minute":0}'; when="일요일 10:00, 주간 정리 v0"
+fi
 
 plutil -create xml1 "${plist}"
 plutil -insert Label -string "${label}" "${plist}"
@@ -53,5 +62,5 @@ plutil -insert StandardErrorPath -string "${log_dir}/weekly-review-launchd.log" 
 
 plutil -lint "${plist}"
 launchctl bootstrap "${domain}" "${plist}"
-echo "등록 완료: ${label} (일요일 10:00, 주간 정리 v0)"
+echo "등록 완료: ${label} (${when})"
 echo "상태 로그: ${log_dir}/weekly-review.log"

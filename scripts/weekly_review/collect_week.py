@@ -6,7 +6,8 @@
 - 지난주 업무일지: 월~토 원본(daily_worklog/collect_worklogs.py 재사용)
 - rnd 리포: 지난주 월요일 이후 main 커밋 목록과 바뀐 파일(모델이 리포에서 직접 읽을 목록)
 - 사내 카톡 백업: 대표가 매주 넣는 내보내기 파일(.txt/.csv/.zip)에서 지난주 월~일 대화만(이행 지시 추출용)
-출력: <out_dir>/<이름>.md, <out_dir>/meta.json
+- (--memo-dir) 대표 할 일 메모: 차주 폴더의 `*메모*.txt|.md`(결과 파일 제외) — ERP 전환(agent#46) 뒤에도 있으면 읽어 최우선 반영
+출력: <out_dir>/<이름>.md, <out_dir>/meta.json, (--memo-dir) <out_dir>/memo.md
 """
 import argparse
 import datetime as dt
@@ -145,6 +146,22 @@ def kakao_week(kakao_dir, start, end):
     return used, text
 
 
+def memo_section(memo_dir):
+    """차주 폴더의 대표 할 일 메모(예: 2026-11-23주_문재훈_rnd할일_메모.txt). `_결과` 파일은 맥이 쓴 회신이라 뺀다."""
+    if not memo_dir or not os.path.isdir(memo_dir):
+        return [], ""
+    used, parts = [], []
+    for f in sorted(os.listdir(memo_dir)):
+        nf = unicodedata.normalize("NFC", f)
+        if f.startswith(".") or "메모" not in nf or "_결과" in nf or os.path.splitext(nf)[1].lower() not in (".txt", ".md"):
+            continue
+        text = decode(cw.read_bytes(os.path.join(memo_dir, f))).strip()
+        if text:
+            used.append(nf)
+            parts.append("### %s\n%s" % (nf, text[:20000]))
+    return used, "\n\n".join(parts)
+
+
 def week_logs(raw_dir, person, monday):
     parts, written, missing = [], [], []
     for i in range(6):
@@ -172,6 +189,7 @@ def main():
     ap.add_argument("--next-monday", required=True, help="차주 월요일 YYYY-MM-DD")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--kakao-dir", default="", help="사내 카톡 백업 폴더(없으면 생략)")
+    ap.add_argument("--memo-dir", default="", help="차주 폴더(대표 할 일 메모를 찾을 곳, 없으면 생략)")
     args = ap.parse_args()
 
     next_monday = dt.date.fromisoformat(args.next_monday)
@@ -220,6 +238,13 @@ def main():
                                "written": written, "missing": missing})
         print("%s %s: 완성본 %s, 일지 %d일, 미작성 %d일" % (
             person["name"], person["title"], directive_file or "없음", len(written), len(missing)))
+    if args.memo_dir:
+        memo_files, memo = memo_section(args.memo_dir)
+        meta["memo_files"] = memo_files
+        print("대표 할 일 메모: %s" % (", ".join(memo_files) or "없음"))
+        with open(os.path.join(args.out_dir, "memo.md"), "w", encoding="utf-8") as fh:
+            fh.write("## M. 대표 할 일 메모 — 차주 폴더 (%s) · 최우선 입력\n%s\n" % (
+                ", ".join(memo_files) or "없음", memo or "(메모 없음)"))
     with open(os.path.join(args.out_dir, "meta.json"), "w", encoding="utf-8") as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=2)
     return 0
