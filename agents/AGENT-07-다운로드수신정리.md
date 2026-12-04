@@ -65,6 +65,10 @@ Git에 올리는 것은 이 문서와 `scripts/downloads_intake/` 코드뿐이�
    - 12-04 10:40부터 **live** (대표 승인: NEOBONE ID 예외 · 기존 9배치 변경). 앞으로 기존 배치 값이 바뀌면 게이트 c가 다시 막고 보고서에 `[확인 필요]`가 붙는다 — 승인은 rnd `agents/logs/sim-data-weekly/approved_changes.json`.
    - `calibrate`(모델 계수 재적합)는 Agent 02와 같이 **제안만** 보고서에 싣는다. 적용은 대표 승인 뒤(R&D 순환 로직 6단계).
 
+- 유출 검사 금칙어: 이 PC `~/.config/cmbiopharm/denylist.txt`(레포 밖, 고객명 = project `사업/영업/CRM/업체목록.md`의 고객 · ODM · 유통 · 잠재고객). 업체가 늘면 같이 적는다. `파마리서치`는 이미 커밋된 `inhouse.json` 상태 문구 2건에 들어 있어 주석 처리해 둠 — 원장 status 문구에서 빼면 주석을 푼다.
+- 승인 파일 `approved_changes.json`(12-04 9배치)은 반영된 다음 실행부터 필요 없으므로 다음 주 정리 때 지운다(Agent 02 §9).
+- 이관 메모: 12-04 대표 결정으로 정기 자동화는 맥 담당이고 Windows엔 이 정리 작업만 남긴다. 시뮬레이터 갱신 호출은 이 작업에 딸린 단계라 우선 Windows에서 돌리고, 맥 Agent 02(launchd)가 등록되면 `sim_hook.enabled`를 false로 돌려 맥으로 넘긴다.
+
 ## 6. 완료 기준과 검증
 
 - `cd scripts/downloads_intake && python -m unittest discover -s tests` 통과(분류 · 중복 · 이름 충돌 · 대기 · dry-run · 되돌리기)
@@ -97,6 +101,7 @@ Git에 올리는 것은 이 문서와 `scripts/downloads_intake/` 코드뿐이�
 |---|---|
 | 2026-12-04 10:13 | 첫 정리 189건: 재무 이동 28 · 중복 23, R&D 이동 3 · 중복 9, 종류별 폴더 108 · 중복 5. `.xls` 30건은 내용 읽기 뒤 파일 핸들을 안 닫아 1차 실패 → 수정 후 재실행으로 전부 처리. 다운로드 맨 위 낱개 파일 0 |
 | 2026-12-04 10:40 | Agent 02 dry-run이 게이트 b(NEOBONE) · c(기존 9배치)에서 차단 → 대표 승인, rnd `cd12888`로 반영, `sim_hook.mode` live 전환 |
+| 2026-12-04 11:04 | 첫 live 갱신 성공: rnd `91d19b0` `data(sim): 주간 자동 갱신 2026-12-04 (배치 378→388, 신규 10)` — CaPSim `inhouse.json` · CMBind `batches.json` · `materials.json`. 중간 차단 2건 해결: denylist 없음(→ 로컬 `~/.config/cmbiopharm/denylist.txt` 작성, CRM 업체목록 기준), 커밋용 보고서에 `C:\` 경로(→ `sim_refresh.sh` POSIX 경로 변환) |
 | 2026-12-04 10:20 | Data_Master `01_Current`에 있던 11-25 · 11-27 백업 2개를 `02_Archive`로 이동(Agent 02 ② "현재본 1개" 조건) |
 
 ## 수정이력
