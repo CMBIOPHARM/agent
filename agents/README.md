@@ -54,7 +54,7 @@
 
 - 윈도우 Orca·휴대폰에서 `bash scripts/mac_inbox/send_to_mac.sh "제목" "지시"`(또는 `mac-작업` 라벨 Issue)를 만들면 맥미니 launchd `com.cmbiopharm.mac-inbox`가 5분마다 찾아 접수한다.
 - 대상 저장소는 `config/mac_inbox.tsv`, 허용 작성자·동시 진행 수는 `config/mac_inbox.conf`에서 관리한다.
-- 접수하면 `mac-진행중` 라벨을 붙이고 Orca 작업공간 `mac-issue-<번호>`(사이드바 `①📥지시 · #번호 제목`)를 만들어 Claude를 실행한다. Claude는 `scripts/mac_inbox/prompt.md` 지침대로 작업하고 PR·완료 댓글을 남긴 뒤 `mac-완료`로 바꾼다. 병합은 대표가 한다.
+- 접수하면 `mac-진행중` 라벨을 붙이고 Orca 작업공간 `mac-issue-<번호>`(사이드바 `①📥 #번호 제목`)를 만들어 Claude를 실행한다. Claude는 `scripts/mac_inbox/prompt.md` 지침대로 작업하고 PR·완료 댓글을 남긴 뒤 `mac-완료`로 바꾼다. 병합은 대표가 한다.
 - 대표 판단이 필요하면 `mac-확인필요`로 묻는다. 댓글로 답하고 라벨을 떼면 같은 작업공간에서 이어서 시작한다.
 - 로그는 `~/Library/Logs/CMBIOPHARM/mac-inbox.log`에 남긴다.
 
@@ -90,4 +90,4 @@
 | 일시 | 작성 | 내용 |
 |---|---|---|
 | 2026-12-04 10:00 | 페 총괄(Claude Opus 5.5) | Agent 07(다운로드 수신 정리) 등록, rnd 등록부와 번호 겹침 메모. 수정이력 표 신설 |
-| 2026-12-04 12:00 | 페 총괄(Claude Opus 5.5) | Agent 08(맥 지시 수신) 등록. Orca 사이드바를 업무 구분(①지시 ②재무 ③R&D ④품질 ⑤업무일지 ⑥맥운영 ⑦보관)으로 정리 |
+| 2026-12-04 12:00 | 페 총괄(Claude Opus 5.5) | Agent 08(맥 지시 수신) 등록. Orca 사이드바를 업무 구분(①지시 ②ERP ③재무 ④R&D ⑤품질 ⑥업무일지 ⑦맥운영 ⑧보관)으로 정리 |

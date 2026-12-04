@@ -41,7 +41,7 @@ bash scripts/mac_inbox/send_to_mac.sh -R CMBIOPHARM/rnd "제목" "지시 본문"
 | `mac-실패` | 작업 실패 또는 작업공간 시작 3회 실패 | 작업 Claude / 수신 스크립트 |
 | `mac-보류` | 허용되지 않은 작성자 | 수신 스크립트 |
 
-- 작업공간: `~/orca/workspaces/<저장소>/mac-issue-<번호>`, 브랜치 `CMBIOPHARM/mac-issue-<번호>`, 사이드바 이름 `①📥지시 · #번호 제목`.
+- 작업공간: `~/orca/workspaces/<저장소>/mac-issue-<번호>`, 브랜치 `CMBIOPHARM/mac-issue-<번호>`, 사이드바 이름 `①📥 #번호 제목`.
 - 결과: Issue 완료 댓글(요약·PR 링크·Drive 경로·검증·남은 제한), Git 변경이 있으면 `Closes #번호` PR.
 - 작업 Claude에게 주는 지침: `scripts/mac_inbox/prompt.md`.
 

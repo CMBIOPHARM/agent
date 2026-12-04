@@ -94,7 +94,7 @@ render_prompt() { # repo number title mode
 
 short_title() { # 사이드바에 들어갈 만큼 자른다
   local t="$1"
-  if (( ${#t} > 28 )); then t="${t:0:28}…"; fi
+  if (( ${#t} > 14 )); then t="${t:0:14}…"; fi
   printf '%s' "${t}"
 }
 
@@ -185,7 +185,7 @@ while IFS=$'\t' read -r repo rel extra; do
     fi
 
     prompt="$(render_prompt "${repo}" "${number}" "${title}" "${mode}")"
-    display="①📥지시 · #${number} $(short_title "${title}")"
+    display="①📥 #${number} $(short_title "${title}")"
     ok=0
     if [[ "${mode}" == "새 지시" ]]; then
       if out="$(orca worktree create --repo "path:${repo_path}" --name "mac-issue-${number}" \

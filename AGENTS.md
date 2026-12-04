@@ -29,7 +29,7 @@
 - **Windows** 기본 저장소는 3시간마다 `pull-only`로 갱신한다. 이 기본 저장소는 동기화용이며 Orca가 직접 작업하지 않는다.
 - **Windows Orca**는 기본 저장소와 분리된 스크래치 공간에 작업별 브랜치와 worktree를 만들어 작업한다.
 - 맥미니에서 해야 하는 작업(자동화·시뮬레이터·Drive 대량 처리 등)은 Windows Orca에서 직접 하지 않고 `mac-작업` 라벨 GitHub Issue로 지시한다(`scripts/mac_inbox/send_to_mac.sh`). 맥미니 Agent 08이 접수해 Orca 작업공간에서 실행하고 Issue로 회신한다(`agents/AGENT-08-맥지시수신.md`).
-- 맥 Orca 사이드바 작업공간 이름은 업무 구분 접두어 `①📥지시 · ②💰재무 · ③🧪R&D · ④🏭품질 · ⑤📋업무일지 · ⑥⚙️맥운영 · ⑦🗄보관` 중 하나로 시작한다. 새 작업공간을 만들면 `orca worktree set --display-name`으로 맞춘다.
+- 맥 Orca 사이드바 작업공간 이름은 업무 구분 접두어 `①📥지시 ②🧾ERP ③💰재무 ④🧪R&D ⑤🏭품질 ⑥📋업무일지 ⑦⚙️맥운영 ⑧🗄보관` 중 하나와 짧은 이름(한글 10자 안팎)으로 쓴다(예: `③💰 재무·현금`). 새 작업공간을 만들면 `orca worktree set --display-name`으로 맞춘다.
 - **Google Drive**에는 PDF, 이미지, 논문 원문, 대용량 입력·결과물을 보관한다. Git 저장소를 Drive 폴더 안에 두지 않는다.
 
 ## Git 작업 규칙
