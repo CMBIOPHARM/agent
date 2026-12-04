@@ -8,6 +8,8 @@ $state = Join-Path $env:LOCALAPPDATA 'CMBIOPHARM\downloads-intake'
 New-Item -ItemType Directory -Force $state | Out-Null
 $log   = Join-Path $state ('intake-' + (Get-Date -Format 'yyyy-MM') + '.log')
 $env:PYTHONUTF8 = '1'
+$env:PYTHONIOENCODING = 'utf-8'
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
 $mutex = New-Object System.Threading.Mutex($false, 'Global\CMB-downloads-intake')
 if (-not $mutex.WaitOne(0)) { exit 0 }
