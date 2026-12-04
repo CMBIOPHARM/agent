@@ -15,7 +15,7 @@
 | Agent 05 | 미지정 | 비어 있음 | 추후 작성 |
 | Agent 07 | 다운로드 수신 정리 — Windows 다운로드 폴더를 재무(통장 · 카드 · 홈택스 · 계산서 · 구매증빙) · R&D(분석 원자료 · 세기원 결과 · Elicit · 논문) Drive 폴더로 자동 분류, 분석 원자료가 들어오면 Agent 02 시뮬레이터 데이터 갱신 호출 (15분, Windows) | 운영 중 | `AGENT-07-다운로드수신정리.md` |
 | Agent 08 | 맥 지시 수신 — 윈도우 Orca가 `mac-작업` 라벨 Issue로 지시하면 맥미니가 5분 안에 찾아 Orca 작업공간(사이드바 `①📥지시`)에서 Claude로 실행, 결과·PR을 Issue로 회신 (5분, Mac) | 운영 중 | `AGENT-08-맥지시수신.md` |
-| Agent 09 | ERP 전담 — 사내 ERP(cmpguide.com/erp) 개발 · 시험 · 배포 준비. 원본 `CMBIOPHARM/erp`(2026-12-04 rnd `사업/ERP/`에서 분리), 맥 사이드바 `②🧾` (지시 시). 연구개발 '일자별 연구조사' 탭은 맥 `com.cmbiopharm.rnd-daily`가 매일 20:40 · 07:30 갱신 | 운영 중 | `AGENT-09-ERP.md` |
+| Agent 09 | ERP 전담 — 사내 ERP(cmpguide.com/erp) 개발 · 시험 · 배포 준비. 원본 `CMBIOPHARM/erp`(2026-12-04 rnd `사업/ERP/`에서 분리), 맥 사이드바 `②🧾` (지시 시). 연구개발 '일자별 연구조사' 탭은 맥 `com.cmbiopharm.rnd-daily`가 매일 20:40 · 07:30 갱신. 인사 '매일 업무일지' 요약 · 누적 · 올리기는 맥 `com.cmbiopharm.worklog-sync`가 5분마다 처리 | 운영 중 | `AGENT-09-ERP.md` |
 
 번호 메모: Agent 05 · 06은 `CMBIOPHARM/rnd`의 `agents/README.md`에서 문헌 · 특허 수집, 분석의뢰 관리로 쓰고 있다. 새 번호는 두 등록부를 함께 보고 정한다.
 
@@ -43,6 +43,7 @@
 ## Agent 03 매일 업무일지 요약·점검
 
 - 일일요약(`scripts/daily_worklog/run_daily_worklog.sh`)은 2026-10-18부터 자동 실행을 중지했다. 필요할 때만 `--date`로 수동 실행한다.
+- 매일 업무일지 요약은 2026-12-04부터 ERP '누적 · 올리기'(agent#48, 맥 `com.cmbiopharm.worklog-sync`)가 맡는다. 주간 정리 입력(`collect_week.py`)도 ERP 업무일지를 먼저 읽고 못 읽으면 Drive 원본을 쓴다(`AGENT-09-ERP.md` §12).
 - 입력은 공유 드라이브 `CMBIOPHARM/업무일지/<이름>/` 원본(읽기 전용), 대상자는 `config/daily_worklog_people.tsv`.
 - 출력은 v0 초안 `YYYY-MM-DD_일일요약_v0.docx`이며 대표 내 드라이브 `09. 인사/01. 차주업무지시/YYYY-MM-DD주/`(그 주 월요일)에 저장한다.
 - 대표가 검토·수정을 지시하면 v1 이상을 공유 드라이브 `CMBIOPHARM/업무일지/`에 올린다. 자동 실행은 공유 드라이브에 쓰지 않는다.
@@ -95,3 +96,4 @@
 | 2026-12-04 12:30 | 페 총괄(Claude Opus 5.5) | Agent 09(ERP 전담) 등록 — 전용 저장소 `CMBIOPHARM/erp` 분리, 통합 감시 · 맥 지시 수신 대상에 추가 |
 | 2026-12-04 13:45 | 페 총괄(Claude Opus 5.5, 맥) | agent#27: ERP '어제 연구조사' 칸 삭제 → 연구개발 '일자별 연구조사' 탭 · 매일 자동 갱신 상시 규칙(`AGENT-09-ERP.md` §10) |
 | 2026-12-04 16:15 | 맥미니 Agent 08(Claude Opus 5.5) | agent#35: ERP R&D 현황판 메인에서 '논문 원문 확보' 영역 삭제(중제목 탭과 중복, 탭은 전용 화면) · 메인 = 핵심 연구주제 달성도 상시 규칙(`AGENT-09-ERP.md` §11) |
+| 2026-12-04 19:30 | 맥미니 Agent 08(Claude Opus 5.5) | agent#48: 매일 업무일지를 ERP로 — 쓰기 · 끌어다 놓기 · Drive 일일 보고서 백필 · 날짜별 요약 · 누적, 맥 `com.cmbiopharm.worklog-sync`(5분) 등록, 주간 정리 입력을 ERP 업무일지 우선으로(`AGENT-09-ERP.md` §12) |

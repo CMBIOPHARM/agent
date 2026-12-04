@@ -70,3 +70,15 @@
 - 주제 · 목표의 원본은 rnd `scripts/dashboard/core_topics.json`. 주제와 목표값은 rnd에 이미 있는 문서(설계서 · 계획서 · 과제 성과지표 · 고객 규격)에서만 옮기고 `target_source`에 경로를 적는다. 맥이 목표를 지어내지 않는다 — 문서에 없으면 `target: null`(화면 '목표 미정', 회색 점선 막대)로 두고 대표에게 묻는다.
 - 현재값: 실측 기록(연구일지 · 배치 결과 md)은 같은 파일 `series`에 로트 · 날짜 · 근거 경로와 함께 더하고, CaPSim 사내 실측(`scripts/capsim/data/inhouse.json`)에 있는 지표는 `auto` 규칙으로 생성 때마다 자동으로 읽는다. 새 실측이 연구일지에 들어오면 그 주제 `series`에 한 줄을 더하는 것이 갱신 방법이다.
 - 원본: ERP 저장소 `README.md` '연구개발 화면' 절 · `AGENTS.md` 9항, rnd `scripts/dashboard/README.md` '핵심 연구주제 달성도' 절.
+
+## 12. 인사 '매일 업무일지' 요약 · 누적 · 올리기 (대표 지시 2026-12-04, agent#48)
+
+- 화면: ERP 업무 · 인사 > 업무일지 > '누적 · 올리기'(`/erp/hr#acc`). 직원이 ERP에 쓰거나 끌어다 놓은 파일 · 예전처럼 Drive `공유 드라이브/CMBIOPHARM/업무일지/<이름>/`에 넣은 일일 보고서를 **날짜마다 요약**(한 줄 요지 · 한 일 3~6줄 · 문제 · 이슈 · 다음 할 일)해 사람별 누적 타임라인(월 단위 접기 · 최신 위)과 누적 요약(이번 달 · 전체 근무일 수, 주요 실험 · 배치 수, 반복 이슈)으로 보여 준다. 직원 원문은 지우지 않고 요약과 함께 둔다. 열람은 직원 본인 · 대표 전원.
+- 정기 작업(맥): LaunchAgent `com.cmbiopharm.worklog-sync` **5분마다**(로그인 때 한 번) — ERP `worklog/worklog_sync.py` 사본(`~/Library/Application Support/CMBIOPHARM/worklog-sync/bin/`)을 `cmb-drive-runner` + `cmb-materialize` + rnd `.venv-data` 파이썬으로 실행.
+  - 입력: ERP 수신 창구 `GET /erp/ingest/worklog?what=state`(올린 파일 · 요약 대기 날) · Drive 업무일지 폴더(읽기) · ERP에 쓴 일지.
+  - 출력: 올린 파일 원본 → Drive 그 사람 폴더 `일일_업무보고서_YYMMDD_이름.확장자`(덮어쓰지 않음, 있으면 `_2`), 날짜별 원문 · 요약 → ERP D1(`wl_sources` · `wl_digest`). 요약은 맥 `claude -p`(도구 없음)로만 만들고 외부로 보내지 않는다. 숫자 · 로트 번호는 원문과 대조한다.
+  - 기록: `worklog-sync/run.log` · `last_run.json`, launchd 출력 `~/Library/Logs/CMBIOPHARM/worklog-sync.launchd.log`. 토큰 `~/.cmb_erp_worklog_token.txt`(Worker 비밀값 `WORKLOG_TOKEN`, ERP `setup_worklog_ingest.py`).
+  - 등록 · 점검 · 해제: ERP `bash worklog/register_worklog_sync_mac.sh [--check|--remove]`. ERP에 수신 창구가 배포되기 전에는 매번 '수신 창구 404'만 남기고 끝난다.
+- ERP 직원 표에 없는 사람의 Drive 폴더는 건너뛴다(`last_run.json`의 `skipped`). 새 직원은 대표가 ERP 관리 → 직원에 등록하면 다음 실행부터 백필된다.
+- 주간 정리 입력: agent `scripts/weekly_review/collect_week.py`(Agent 03 주간 정리 · Agent 04 초안)는 지난주 업무일지를 **ERP 업무일지(`what=export&full=1`)에서 먼저** 읽고, 못 읽거나 그 사람 기록이 없으면 Drive 원본으로 대신한다.
+- 원본: ERP 저장소 `README.md` '매일 업무일지' 절.
