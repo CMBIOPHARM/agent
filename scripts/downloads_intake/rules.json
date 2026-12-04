@@ -1,0 +1,43 @@
+{
+  "_note": "Agent 07 다운로드 수신 정리 규칙. 경로의 ~ 는 사용자 홈. 순서대로 처음 맞는 규칙을 쓴다.",
+  "downloads": "~/Downloads",
+  "min_age_minutes": 20,
+  "roots": {
+    "my": "G:/내 드라이브",
+    "shared": "G:/공유 드라이브/CMBIOPHARM",
+    "kb": "G:/공유 드라이브/CMBIOPHARM/00. AI_R&D_Knowledge_Base"
+  },
+  "dest": {
+    "bank": "{my}/10. 통장내역",
+    "hometax": "{my}/08. 송금관리/{yyyy}",
+    "invoice": "{my}/08. 송금관리/{yyyy}",
+    "purchase": "{my}/07. 구매관리/_다운로드_수신함/{yyyy}-{mm}",
+    "analysis": "{kb}/Analysis_Raw",
+    "analysis_inbox": "{kb}/Analysis_Raw/_다운로드_수신함",
+    "kicet_result": "{shared}/01. 세라믹 연구소/07.시험분석/KICET/결과",
+    "elicit": "{kb}/Elicit_RAW",
+    "paper": "{kb}/Paper_RAW/_다운로드_수신함",
+    "labnote": "{kb}/연구일지"
+  },
+  "skip_ext": [".crdownload", ".part", ".tmp", ".download", ".opdownload", ".ini", ".lnk"],
+  "instrument_ext": [".xlsx", ".xls", ".txt", ".asc", ".tsv", ".csv", ".xy", ".raw", ".tif", ".tiff", ".pdf", ".zip", ".jpg", ".jpeg", ".png", ".bmp"],
+  "sim_trigger_ext": [".xlsx", ".xls", ".txt", ".asc", ".tsv", ".csv"],
+  "fallback": {
+    "01_PDF": [".pdf"],
+    "02_한글_워드": [".hwp", ".hwpx", ".doc", ".docx", ".rtf"],
+    "03_엑셀_데이터": [".xls", ".xlsx", ".xlsm", ".csv", ".tsv", ".json", ".txt"],
+    "04_발표자료": [".ppt", ".pptx", ".key"],
+    "05_이미지": [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tif", ".tiff", ".webp", ".heic", ".svg", ".eps", ".ai", ".psd"],
+    "06_영상_음성": [".mp4", ".mov", ".avi", ".mkv", ".mp3", ".m4a", ".wav", ".wmv"],
+    "07_세금계산서_html": [".html", ".htm", ".mht", ".mhtml"],
+    "08_메일": [".eml", ".msg"],
+    "09_압축": [".zip", ".7z", ".rar", ".egg", ".alz", ".tar", ".gz"],
+    "10_기타": ["*"]
+  },
+  "sim_hook": {
+    "enabled": true,
+    "rnd_repo": "~/Desktop/rnd",
+    "mode": "live",
+    "min_interval_minutes": 60
+  }
+}

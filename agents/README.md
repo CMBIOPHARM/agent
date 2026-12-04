@@ -10,9 +10,12 @@
 | Agent 00 | 전체 운영·저장·기기·전문 에이전트 조정 | 운영 중 | `../AGENTS.md` |
 | Agent 01 | 연구개발 | 설계 예정 | 추후 작성 |
 | Agent 02 | 시뮬레이션 강화 | 설계 예정 | 추후 작성 |
-| Agent 03 | 매일 루틴 업무 — 매일 업무일지 요약·점검 (월~금 20:30, Mac) | 운영 중 | `AGENT-03-매일업무일지.md` |
+| Agent 03 | 매일 루틴 업무 — 주간 정리 v0 Word (일 10:00, Mac). 일일요약은 중지 | 운영 중 | `AGENT-03-매일업무일지.md` |
 | Agent 04 | 주간 업무지시·주간 요약 (토 10시 차주 지시 초안, 일 10시 주간 요약·차주 정리 초안) | 준비 | `CMBIOPHARM/rnd`의 `agents/AGENT-04-주간업무지시.md` |
 | Agent 05 | 미지정 | 비어 있음 | 추후 작성 |
+| Agent 07 | 다운로드 수신 정리 — Windows 다운로드 폴더를 재무(통장 · 카드 · 홈택스 · 계산서 · 구매증빙) · R&D(분석 원자료 · 세기원 결과 · Elicit · 논문) Drive 폴더로 자동 분류, 분석 원자료가 들어오면 Agent 02 시뮬레이터 데이터 갱신 호출 (15분, Windows) | 운영 중 | `AGENT-07-다운로드수신정리.md` |
+
+번호 메모: Agent 05 · 06은 `CMBIOPHARM/rnd`의 `agents/README.md`에서 문헌 · 특허 수집, 분석의뢰 관리로 쓰고 있다. 새 번호는 두 등록부를 함께 보고 정한다.
 
 에이전트 번호는 한 번 실제 업무에 사용하기 시작하면 다른 역할에 재사용하지 않는다. 역할이 종료되면 문서를 삭제하지 않고 상태를 `중지` 또는 `보관`으로 바꾼다.
 
@@ -37,11 +40,19 @@
 
 ## Agent 03 매일 업무일지 요약·점검
 
-- Mac launchd `com.cmbiopharm.daily-worklog`가 월~금 20:30 KST에 `scripts/daily_worklog/run_daily_worklog.sh`를 실행한다.
+- 일일요약(`scripts/daily_worklog/run_daily_worklog.sh`)은 2026-10-18부터 자동 실행을 중지했다. 필요할 때만 `--date`로 수동 실행한다.
 - 입력은 공유 드라이브 `CMBIOPHARM/업무일지/<이름>/` 원본(읽기 전용), 대상자는 `config/daily_worklog_people.tsv`.
 - 출력은 v0 초안 `YYYY-MM-DD_일일요약_v0.docx`이며 대표 내 드라이브 `09. 인사/01. 차주업무지시/YYYY-MM-DD주/`(그 주 월요일)에 저장한다.
 - 대표가 검토·수정을 지시하면 v1 이상을 공유 드라이브 `CMBIOPHARM/업무일지/`에 올린다. 자동 실행은 공유 드라이브에 쓰지 않는다.
 - 실행 로그는 `~/Library/Logs/CMBIOPHARM/daily-worklog.log`에 기록한다.
+- 주간 정리 v0: launchd `com.cmbiopharm.weekly-review`가 일요일 10:00에 `scripts/weekly_review/run_weekly_review.sh`를 실행한다. 사람별 `<차주 월요일>주_주간정리_<이름>_v0.docx`(앞쪽 지난주 중점 대비 수행, 뒤쪽 차주 권장 업무)를 같은 주 폴더에 저장하고, 로그는 `weekly-review.log`에 남긴다.
+- 주간 정리 입력에는 대표가 매주 넣는 사내 카톡 백업(`09. 인사/01. 차주업무지시/사내 카톡 백업/`)의 지난주 대화가 포함된다. 대표 이행 지시는 앞쪽 대조 행과 뒤쪽 맨 앞 행으로 들어간다.
+- v1 발행: 대표가 v0 폴더에 첫 줄이 `v1발행`인 메모장(.txt)을 저장하면 launchd `com.cmbiopharm.weekly-release`(10분 주기)가 메모를 반영해 공유 드라이브 `업무일지/주간_업무중점/<주>/`에 `_vN.docx`를 발행하고 `<메모>_결과.txt`로 회신한다.
+
+## Mac launchd의 Google Drive 접근
+
+- launchd 작업은 권한 없이 `~/Library/CloudStorage`를 읽지 못한다. Drive를 쓰는 작업은 `scripts/macos_runner/build_drive_runner.sh`로 만든 `cmb-drive-runner`를 거쳐 실행하고, 이 실행기에만 전체 디스크 접근 권한을 준다.
+- 권한이 있어도 launchd 작업은 Drive가 아직 내려받지 않은 파일(다른 기기·웹에서 막 저장한 파일)을 열면 `Resource deadlock avoided`(EDEADLK)로 실패한다. 실행기 뒤에 `cmb-materialize`(같은 빌드 스크립트가 만듦, 권한 불필요)를 두어 내려받기를 허용한다: `cmb-drive-runner cmb-materialize /bin/bash 스크립트`.
 
 ## 역할 문서 필수 항목
 
@@ -64,3 +75,9 @@
 3. 해당 역할 문서를 읽고 정해진 범위 안에서 작업한다.
 4. 결과를 최상단 저장 규칙에 따라 GitHub 또는 Google Drive에 저장한다.
 5. 완료 결과, 저장 경로, 검증 결과와 다음 인계 대상을 보고한다.
+
+## 수정이력
+
+| 일시 | 작성 | 내용 |
+|---|---|---|
+| 2026-12-04 10:00 | 페 총괄(Claude Opus 5.5) | Agent 07(다운로드 수신 정리) 등록, rnd 등록부와 번호 겹침 메모. 수정이력 표 신설 |
