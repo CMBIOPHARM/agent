@@ -95,4 +95,5 @@
 | 2026-12-04 12:30 | 페 총괄(Claude Opus 5.5) | Agent 09(ERP 전담) 등록 — 전용 저장소 `CMBIOPHARM/erp` 분리, 통합 감시 · 맥 지시 수신 대상에 추가 |
 | 2026-12-04 13:45 | 페 총괄(Claude Opus 5.5, 맥) | agent#27: ERP '어제 연구조사' 칸 삭제 → 연구개발 '일자별 연구조사' 탭 · 매일 자동 갱신 상시 규칙(`AGENT-09-ERP.md` §10) |
 | 2026-12-04 16:15 | 맥미니 Agent 08(Claude Opus 5.5) | agent#35: ERP R&D 현황판 메인에서 '논문 원문 확보' 영역 삭제(중제목 탭과 중복, 탭은 전용 화면) · 메인 = 핵심 연구주제 달성도 상시 규칙(`AGENT-09-ERP.md` §11) |
+| 2026-12-04 18:15 | 맥미니 Agent 08(Claude Opus 5.5) | agent#40: ERP 연구개발 '보유 논문 · 분석 데이터' 탭(논문 원문 확보 옆) 화면 구성 · 자동 갱신(paper-auto → rnd `논문/paper_library.json`) · 유출 검사 상시 규칙(`AGENT-09-ERP.md` §12) |
 | 2026-12-04 18:50 | 맥미니 Agent 08(Claude Opus 5.5) | agent#41: 논문 근거 DB(rnd `data/evidence/`) · ERP 연구개발 '근거 찾기'(DOE 추천 버튼 · 맥 Claude 세 구분 답 · LaunchAgent `com.cmbiopharm.evidence-ask`) · '연구 판단 · DOE · 대외 자료 전에 근거 DB 먼저 조회' 상시 규칙(`AGENT-09-ERP.md` §13) |
