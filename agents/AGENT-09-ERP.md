@@ -11,7 +11,9 @@
 ## 2. 실행 조건과 주기
 
 - 대표 지시가 있을 때. 윈도우에서는 `CMBIOPHARM/erp`에 `mac-작업` 라벨 Issue로 맡기면 Agent 08이 맥에서 실행한다.
-- 정기 자동 실행은 없다. 정기 백업 등 자동화가 필요하면 역할 문서와 `config/`에 먼저 기록한다.
+- ERP 코드 배포의 정기 자동 실행은 없다. 정기 백업 등 자동화가 필요하면 역할 문서와 `config/`에 먼저 기록한다.
+- 예외(데이터만 보냄, 배포 아님): 맥 LaunchAgent `com.cmbiopharm.rnd-daily`가 매일 20:40(그날) · 07:30(전날 보충)에 연구 레포 커밋 · 연구 md를 모아 '일자별 연구조사' 항목을 `POST /erp/ingest/rnd-daily`로 보낸다(아래 §10).
+- rnd main `paper-auto`(1시간)는 새 논문 PDF가 있을 때 project `사업/자동화/맥미니/erp_deploy_mac.sh`로 ERP를 재배포한다. 이 스크립트는 `CMBIOPHARM/erp` main을 배포해야 한다(project PR #8, ERP PR 병합 뒤 병합).
 
 ## 3. 입력과 신뢰할 원본
 
@@ -46,3 +48,14 @@
 
 - 대표 승인 없는 운영 배포, D1 데이터 실제 삭제, 권한 확대(개인정보 열람), 비밀값 커밋, `main` 직접 푸시.
 - 세금계산서 국세청 전송 · 유료 발행 API 연동 · 이카운트 전환은 대표 결정 사항.
+
+## 10. 연구개발 '일자별 연구조사' 상시 규칙 (대표 지시 2026-12-04, agent#27)
+
+다음 세션 · 다른 자동 작업도 이 구조를 그대로 따른다.
+
+- 날짜별 연구조사 기록은 ERP **연구개발 > '일자별 연구조사' 탭(`/erp/rnd/daily`)에만** 쌓는다. 하위 메뉴 순서는 `현황판 | R&D 현황판 · 일자별 연구조사 · 논문 원문 확보 · 인허가 현황판 | CaPSim · CMBind`.
+- R&D 현황판이나 다른 화면에 '어제 연구조사' · '어제 · 오늘 연구조사' 같은 별도 칸을 **다시 만들지 않는다**. 비슷한 요청이 오면 이 탭에 항목 · 원천을 더하는 방식으로 처리하고, 구조를 바꿔야 하면 대표에게 먼저 묻는다.
+- 매일 항목: 맥 `com.cmbiopharm.rnd-daily`가 그날(KST) 연구 레포(rnd · hocl · whitlockite-paper, 모든 브랜치) 커밋과 바뀐 연구 md를 모아 Claude로 요약(한눈에 1~2줄 · 실험 · 조사 · 도구 · 저녁 · 이어서 할 것 + 근거 문서 GitHub 원문 링크)해 보낸다. 탭은 ERP D1을 바로 읽으므로 **그날 항목을 더하는 데 재배포는 필요 없다**. 화면 · API를 바꿀 때만 배포한다.
+- 문헌감시 일일 수집 · 야간 문헌 · Elicit 정리 · 논문 자동 반영 · 논문 분석 카드 같은 연구조사 산출물은 연구 레포에 md로 커밋하면 그날 항목에 자동으로 들어온다. 새 원천을 붙이려면 ERP `rnd_daily/collect_rnd_daily.py`를 고치고 `bash rnd_daily/register_rnd_daily_mac.sh`로 다시 등록한다(맥 사본 `~/Library/Application Support/CMBIOPHARM/rnd-daily/bin/`).
+- 소급: `python3 rnd_daily/collect_rnd_daily.py --since YYYY-MM-DD --force`. 기록 · 상태: `rnd-daily/run.log` · `last_run.json` · `sent.json`.
+- 원본: ERP 저장소 `README.md` '일자별 연구조사' 절 · `AGENTS.md` 8항, 수집기 docstring · 프롬프트.
