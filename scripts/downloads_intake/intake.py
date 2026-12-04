@@ -40,6 +40,9 @@ def load_rules(path=None):
     with open(path or os.path.join(HERE, "rules.json"), encoding="utf-8") as f:
         rules = json.load(f)
     rules["downloads"] = os.path.normpath(os.path.expanduser(rules["downloads"]))
+    # 지켜볼 수신 폴더들(다운로드 + 카카오톡 받은 파일 등). 폴더마다 기록 · 중복 · 종류별 칸을 따로 둔다
+    inboxes = [os.path.normpath(os.path.expanduser(x)) for x in rules.get("inboxes", [])]
+    rules["inboxes"] = [rules["downloads"]] + [x for x in inboxes if x != rules["downloads"]]
     roots = {k: os.path.normpath(v) for k, v in rules["roots"].items()}
     rules["roots"] = roots
     return rules
@@ -318,6 +321,10 @@ def classify(path, rules, when=None, text=None):
 
 
 def fallback_dir(rules, path):
+    name = os.path.basename(path)
+    for folder, pattern in rules.get("fallback_name", {}).items():
+        if re.search(pattern, name):
+            return os.path.join(rules["downloads"], folder)
     ext = os.path.splitext(path)[1].lower()
     for folder, exts in rules["fallback"].items():
         if ext in exts or "*" in exts:
@@ -543,6 +550,7 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--all", action="store_true", help="방금 받은 파일도 포함")
     ap.add_argument("--undo", type=int, metavar="N")
+    ap.add_argument("--inbox", help="되돌릴 수신 폴더(기본: 다운로드)")
     ap.add_argument("--rules")
     args = ap.parse_args(argv)
     try:
@@ -551,9 +559,19 @@ def main(argv=None):
         pass
     rules = load_rules(args.rules)
     if args.undo:
+        if args.inbox:
+            rules = dict(rules, downloads=os.path.normpath(os.path.expanduser(args.inbox)))
         print("되돌린 건수: %d" % undo(rules, args.undo))
         return 0
-    rows, sim_dirs = run(rules, dry_run=args.dry_run, include_fresh=args.all)
+    rows, sim_dirs = [], set()
+    for inbox in rules["inboxes"]:
+        if not os.path.isdir(inbox):
+            print("수신 폴더 없음, 건너뜀: %s" % inbox)
+            continue
+        print("== %s" % inbox)
+        r, s = run(dict(rules, downloads=inbox), dry_run=args.dry_run, include_fresh=args.all)
+        rows += r
+        sim_dirs |= s
     if sim_dirs and rules.get("sim_hook", {}).get("enabled"):
         print("시뮬레이터 갱신 요청: %s" % request_sim_refresh(sim_dirs))
     failed = [r for r in rows if r[3] == "실패"]
