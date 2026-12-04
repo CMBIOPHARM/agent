@@ -13,7 +13,8 @@
 - 대표 지시가 있을 때. 윈도우에서는 `CMBIOPHARM/erp`에 `mac-작업` 라벨 Issue로 맡기면 Agent 08이 맥에서 실행한다.
 - ERP 코드 배포의 정기 자동 실행은 없다. 정기 백업 등 자동화가 필요하면 역할 문서와 `config/`에 먼저 기록한다.
 - 예외(데이터만 보냄, 배포 아님): 맥 LaunchAgent `com.cmbiopharm.rnd-daily`가 매일 20:40(그날) · 07:30(전날 보충)에 연구 레포 커밋 · 연구 md를 모아 '일자별 연구조사' 항목을 `POST /erp/ingest/rnd-daily`로 보낸다(아래 §10).
-- rnd main `paper-auto`(1시간)는 새 논문 PDF가 있을 때 project `사업/자동화/맥미니/erp_deploy_mac.sh`로 ERP를 재배포한다. 이 스크립트는 `CMBIOPHARM/erp` main을 배포해야 한다(project PR #8, ERP PR 병합 뒤 병합).
+- rnd main `paper-auto`(1시간)는 새 논문 PDF가 있을 때 project `사업/자동화/맥미니/erp_deploy_mac.sh`로 ERP를 재배포한다. 이 스크립트는 `CMBIOPHARM/erp` main을 배포한다(project PR #8 병합, 2026-12-04).
+- 논문 분석 카드(agent#39, rnd PR #6): ERP '논문 원문 확보'에서 올린 논문은 같은 paper-auto가 rnd `scripts/paper_auto/paper_cards.py`로 카드를 만들어 rnd main `논문/분석카드/`에 커밋하고 곧바로 재배포한다. 카드는 **배포 때 Worker에 고정**되므로 카드가 main에 있는데 화면이 '분석 대기'면 재배포가 안 된 것이다 — paper-auto는 main 카드 목록이 마지막 배포본과 다르면 다음 실행에서 다시 배포한다. 새로 올린 논문(48시간 안)은 하루 상한 없이 다음 실행에 분석하고, 모델 실패는 매 실행 재시도 → 3회째 요약 없는 카드로 닫고 `CMBIOPHARM/agent`에 알림 Issue(`mac-작업` + `mac-확인필요`)를 낸다. ERP 배포 3회 연속 실패도 같은 방식으로 알린다. 자세한 것은 rnd `scripts/paper_auto/README.md`.
 
 ## 3. 입력과 신뢰할 원본
 
