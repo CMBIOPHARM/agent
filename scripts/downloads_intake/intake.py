@@ -213,6 +213,96 @@ def bank_name(rules, bank_root, folder, account, text, when, ext, orig):
     return "_".join(bits) + ext
 
 
+# --- 새 계좌(agent#32): 등록 안 된 계좌의 통장 파일은 '<은행>_<계좌번호>_<용도>' 폴더를 새로 만든다 -------
+# 은행 이름 · 투자사 · 공공 낱말은 ERP finance_parse.js 와 같은 기준이다(고치면 같이 고친다)
+BANKS = [(r"신한", "신한"), (r"국민|KB", "국민"), (r"우리", "우리"), (r"하나", "하나"), (r"기업은행|IBK", "기업"),
+         (r"농협|NH", "농협"), (r"SC제일|제일은행", "SC제일"), (r"씨티", "씨티"), (r"카카오뱅크", "카카오뱅크"),
+         (r"케이뱅크", "케이뱅크"), (r"토스뱅크", "토스뱅크"), (r"우체국", "우체국"), (r"새마을", "새마을금고"),
+         (r"신협", "신협"), (r"수협", "수협"), (r"부산은행", "부산"), (r"iM뱅크|대구은행", "iM뱅크"),
+         (r"경남은행", "경남"), (r"광주은행", "광주"), (r"전북은행", "전북"), (r"제주은행", "제주"), (r"산업은행|KDB", "산업")]
+INVESTOR_RE = re.compile(r"벤처스|벤처캐피|인베스트|투자|파트너스|캐피탈|창업기획|액셀러레이터|엑셀러레이터|엔젤|홀딩스|"
+                         r"ventures|invest|capital|partners", re.I)
+SELF_RE = re.compile(r"씨엠바이오|CM\s*BIO", re.I)
+PUBLIC_RE = re.compile(r"정부|국고|재단|진흥|공단|공사|과제|산학|테크노|센터|협회|연구원|연구소|기술원|세라믹기술|융합원|대학|"
+                       r"RCMS|보조|지원|시청|도청|군청|구청|충청|충북|중진공|중소벤처기업|보증|대출|대부|이자|결산|세무서|국세|환급")
+HOLDER_RE = re.compile(r"(?:예금주(?:명)?|고객명|성명)\s*[:：,\t]?\s*([^\s,:：<>\t][^,\t\n<>]{0,30}?)"
+                       r"(?:\s{2,}|\s(?:계좌|조회|통화|상품|잔액|거래|기간|일자|출력)|[,\t\n<]|$)")
+
+
+def bank_of(name, text):
+    for rx, n in BANKS:
+        if re.search(rx, text[:3000]) or re.search(rx, name):
+            return n
+    return "은행"
+
+
+def _cell_num(v):
+    try:
+        return int(round(float(str(v).replace(",", "").replace("원", "").strip() or 0)))
+    except ValueError:
+        return 0
+
+
+def _sheet_rows(path, text):
+    """통장 표를 줄 목록으로(못 읽으면 []). xls 는 xlrd, xlsx 는 openpyxl(있을 때), csv · html 은 글자로."""
+    ext = os.path.splitext(path)[1].lower()
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+        if data[:4] == b"\xd0\xcf\x11\xe0":
+            import xlrd
+            sh = xlrd.open_workbook(file_contents=data).sheet_by_index(0)
+            return [sh.row_values(r) for r in range(min(sh.nrows, 2000))]
+        if data[:2] == b"PK":
+            import io
+            import openpyxl
+            ws = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True).worksheets[0]
+            return [list(r) for r in ws.iter_rows(max_row=2000, values_only=True)]
+        raw = _decode(data[:2000000])
+        if "<tr" in raw.lower():
+            return [[_strip_tags(c).strip() for c in re.findall(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>", tr)]
+                    for tr in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", raw)]
+        if ext in (".csv", ".txt", ".tsv"):
+            return [l.split("\t" if "\t" in l else ",") for l in raw.splitlines()]
+    except Exception:
+        return []
+    return []
+
+
+def guess_purpose(path, text):
+    """새 계좌의 용도: 예금주가 회사가 아니면 '개인', 투자사 입금이거나 큰 입금(1천만 원 이상) 1~2건이 입금의 대부분이면 '투자금', 아니면 '신규'."""
+    h = HOLDER_RE.search(text[:3000])
+    if h and h.group(1).strip() and not SELF_RE.search(h.group(1)):
+        return "개인"
+    rows = _sheet_rows(path, text)
+    hi = next((i for i, r in enumerate(rows[:60])
+               if any(re.search(r"거래일|^일자$|^날짜$", re.sub(r"\s", "", str(c or ""))) for c in r)
+               and any(re.search(r"입금|맡기신", re.sub(r"\s", "", str(c or ""))) for c in r)), -1)
+    if hi < 0:          # 표를 못 읽으면 글자만: 투자사 이름이 보이면 투자금
+        return "투자금" if INVESTOR_RE.search(text) and not PUBLIC_RE.search(text[:200]) else "신규"
+    head = [re.sub(r"\s", "", str(c or "")) for c in rows[hi]]
+    ci = next((i for i, h in enumerate(head) if re.search(r"입금|맡기신", h) and not re.search(r"코드|계좌|은행|인$", h)), -1)
+    txt_cols = [i for i, h in enumerate(head) if re.search(r"^내용$|기재내용|거래내용|보낸분|받는분|상대|^적요$|거래구분|^메모$|비고", h)]
+    body = [r for r in rows[hi + 1:] if any(str(c or "").strip() for c in r)]
+    ins = []
+    for r in body:
+        amt = _cell_num(r[ci]) if 0 <= ci < len(r) else 0
+        words = " ".join(str(r[i] or "") for i in txt_cols if i < len(r))
+        if amt > 0 and not SELF_RE.search(words) and not PUBLIC_RE.search(words):
+            ins.append((amt, words))
+    if any(a >= 10000000 and INVESTOR_RE.search(w) for a, w in ins):
+        return "투자금"
+    big, tot = [a for a, _ in ins if a >= 10000000], sum(a for a, _ in ins)
+    if 1 <= len(big) <= 2 and sum(big) >= 0.8 * tot and len(body) <= 40:
+        return "투자금"
+    return "신규"
+
+
+def new_account_folder(name, text, path, account):
+    """등록 안 된 계좌의 새 폴더 이름(기존 규칙 '신한_100-038-399518_메인'을 따른다)."""
+    return "%s_%s_%s" % (bank_of(name, text), account, guess_purpose(path, text))
+
+
 def reference_folder(analysis_root, name):
     """'[기준 시료] NEOBONE' 처럼 이름표가 붙은 폴더와 파일명 낱말이 맞는지."""
     flat = re.sub(r"[\s_\-]", "", name).lower()
@@ -265,8 +355,13 @@ def classify(path, rules, when=None, text=None):
             found = ACCOUNT_RE.findall(text[:1500])
             acct = found[0] if found else ""
             folder = match_account_folder(bank_root, [digits(acct)]) if acct else None
+            note = ""
+            if acct and not folder:       # 등록 안 된 계좌: 새 계좌 폴더를 만들어 넣는다 → 맥 드라이브 반영이 ERP에 새 통장을 자동 등록
+                folder = new_account_folder(name, text, path, acct)
+                note = "새 계좌 폴더 만듦(%s) — ERP 새 통장은 맥 드라이브 반영이 자동 등록" % folder.split("_")[-1]
             new = bank_name(rules, bank_root, folder, acct, text, when, ext, name) or dated(name)
-            note = "" if folder else ("계좌 %s 폴더 없음" % acct if acct else "계좌번호를 못 읽음")
+            if not acct:
+                note = "계좌번호를 못 읽음"
             return Decision("재무-통장내역", os.path.join(bank_root, folder or "_미분류"), new, note,
                             dup_root=bank_root)
 

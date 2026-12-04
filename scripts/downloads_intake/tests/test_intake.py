@@ -51,10 +51,38 @@ class Classify(Base):
         self.assertTrue(d.dest_dir.endswith("신한_100-038-399518_메인"))
         self.assertEqual(d.new_name, "261204_신한_399518_메인_거래내역_261006-261026.xls")
 
-    def test_unknown_account_goes_to_unsorted(self):
-        d = self.cls("거래내역조회.xls", "계좌번호 999-888-777666 거래일자")
-        self.assertTrue(d.dest_dir.endswith("_미분류"))
-        self.assertIn("폴더 없음", d.note)
+    def test_unknown_account_gets_new_account_folder(self):
+        # agent#32: 등록 안 된 계좌는 _미분류 대신 '<은행>_<계좌번호>_<용도>' 새 폴더(기존 이름 규칙)
+        d = self.cls("거래내역조회.xls", "기업은행 계좌번호 999-888-777666 거래일자")
+        self.assertEqual(os.path.basename(d.dest_dir), "기업_999-888-777666_신규")
+        self.assertIn("새 계좌 폴더", d.note)
+
+    def test_new_investment_account_folder_and_name(self):
+        csv_text = ("기업은행 거래내역\n계좌번호,123-456789-01-012,예금주,주식회사 씨엠바이오팜\n"
+                    "조회기간 2026.12.01 ~ 2026.12.04\n"
+                    "거래일시,적요,입금,출금,내용,거래후 잔액\n"
+                    "2026-12-03 15:00,수수료,0,500,이체수수료,499999500\n"
+                    "2026-12-03 10:00,타행입금,500000000,0,아이피에스벤처스,500000000\n")
+        d = self.cls("거래내역.csv", csv_text)
+        self.assertEqual(os.path.basename(d.dest_dir), "기업_123-456789-01-012_투자금")
+        self.assertEqual(d.new_name, "261204_기업_901012_투자금_거래내역_261201-261204.csv")
+        # 큰 입금 하나뿐이어도(투자사 이름이 없어도) 투자금
+        d2 = self.cls("거래내역2.csv", csv_text.replace("아이피에스벤처스", "홍길동").replace("123-456789-01-012", "222-333333-01-444"))
+        self.assertTrue(d2.dest_dir.endswith("_투자금"))
+        # 정부 · 과제 입금은 투자금이 아님
+        d3 = self.cls("거래내역3.csv", csv_text.replace("아이피에스벤처스", "한국세라믹기술원").replace("123-456789-01-012", "333-444444-01-555"))
+        self.assertTrue(d3.dest_dir.endswith("_신규"))
+
+    def test_new_personal_account_folder(self):
+        d = self.cls("거래내역.csv", "신한은행\n계좌번호,110-222-333444,예금주,홍길동\n거래일자,입금,출금,잔액\n2026-12-01,1000,0,1000\n")
+        self.assertEqual(os.path.basename(d.dest_dir), "신한_110-222-333444_개인")
+
+    def test_new_folder_is_used_next_time(self):
+        self.put("거래내역조회.xls", "기업은행 계좌번호 999-888-777666 거래일자")
+        intake.run(self.rules, out=lambda *a: None)
+        self.assertTrue(os.path.isdir(os.path.join(self.my, "10. 통장내역", "기업_999-888-777666_신규")))
+        d = self.cls("거래내역조회(2).xls", "계좌번호 999-888-777666 거래일자 거래후 잔액")
+        self.assertEqual(os.path.basename(d.dest_dir), "기업_999-888-777666_신규")
 
     def test_card_statement(self):
         d = self.cls("법인이용내역(전체)_회계양식.xls", "카드번호 결제계좌번호 승인번호 4902-98**-****-4230")
