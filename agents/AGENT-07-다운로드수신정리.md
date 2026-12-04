@@ -62,7 +62,7 @@ Git에 올리는 것은 이 문서와 `scripts/downloads_intake/` 코드뿐이�
 2. `run_intake.ps1`이 60분에 한 번까지 `sim_refresh.sh`를 부르고, 이것이 rnd `scripts/sim_data_weekly.sh --now`를 실행한다(Windows용 python 대역을 만들어 넘긴다).
 3. Agent 02가 원장 · `Analysis_Raw`에서 CaPSim `inhouse.json`, CMBind `batches.json` · `materials.json`을 다시 만들고 게이트 a~g · 회귀 검사를 한다.
 4. `rules.json` `sim_hook.mode`: `dry-run`(검사 · 보고서만) → `no-push` → `live`(게이트 통과 시 rnd `main`에 자동 커밋 → CaPSim · CMBind가 새 실측을 앵커로 사용).
-   - 12-04 현재 **dry-run**. 기존 배치 변경(게이트 c) · 형식 밖 ID(게이트 b)는 사람 승인 사항이라 그 결정이 나면 `live`로 바꾼다.
+   - 12-04 10:40부터 **live** (대표 승인: NEOBONE ID 예외 · 기존 9배치 변경). 앞으로 기존 배치 값이 바뀌면 게이트 c가 다시 막고 보고서에 `[확인 필요]`가 붙는다 — 승인은 rnd `agents/logs/sim-data-weekly/approved_changes.json`.
    - `calibrate`(모델 계수 재적합)는 Agent 02와 같이 **제안만** 보고서에 싣는다. 적용은 대표 승인 뒤(R&D 순환 로직 6단계).
 
 ## 6. 완료 기준과 검증
@@ -96,6 +96,7 @@ Git에 올리는 것은 이 문서와 `scripts/downloads_intake/` 코드뿐이�
 | 일시 | 내용 |
 |---|---|
 | 2026-12-04 10:13 | 첫 정리 189건: 재무 이동 28 · 중복 23, R&D 이동 3 · 중복 9, 종류별 폴더 108 · 중복 5. `.xls` 30건은 내용 읽기 뒤 파일 핸들을 안 닫아 1차 실패 → 수정 후 재실행으로 전부 처리. 다운로드 맨 위 낱개 파일 0 |
+| 2026-12-04 10:40 | Agent 02 dry-run이 게이트 b(NEOBONE) · c(기존 9배치)에서 차단 → 대표 승인, rnd `cd12888`로 반영, `sim_hook.mode` live 전환 |
 | 2026-12-04 10:20 | Data_Master `01_Current`에 있던 11-25 · 11-27 백업 2개를 `02_Archive`로 이동(Agent 02 ② "현재본 1개" 조건) |
 
 ## 수정이력
@@ -103,3 +104,4 @@ Git에 올리는 것은 이 문서와 `scripts/downloads_intake/` 코드뿐이�
 | 일시 | 작성 | 내용 |
 |---|---|---|
 | 2026-12-04 10:00 | 페 총괄(Claude Opus 5.5) | 신설 (사용자 12-04 지시). 분류기 · 테스트 18건 · 작업 스케줄러 등록기 · Agent 02 연결 |
+| 2026-12-04 10:40 | 페 총괄(Claude Opus 5.5) | 대표 승인으로 시뮬레이터 연결 live 전환, 실행 기록 추가 |
