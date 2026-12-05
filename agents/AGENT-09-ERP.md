@@ -11,9 +11,10 @@
 ## 2. 실행 조건과 주기
 
 - 대표 지시가 있을 때. 윈도우에서는 `CMBIOPHARM/erp`에 `mac-작업` 라벨 Issue로 맡기면 Agent 08이 맥에서 실행한다.
-- ERP 코드 배포의 정기 자동 실행은 아래 주 1회 연구개발 화면 재배포 외에는 없다. 정기 백업 등 자동화가 필요하면 역할 문서와 `config/`에 먼저 기록한다.
+- ERP 코드 배포의 정기 자동 실행은 아래 주 1회 · 매일 02:30 연구개발 화면 재배포 외에는 없다. 정기 백업 등 자동화가 필요하면 역할 문서와 `config/`에 먼저 기록한다.
 - 예외(데이터만 보냄, 배포 아님): 맥 LaunchAgent `com.cmbiopharm.rnd-daily`가 매일 20:40(그날) · 07:30(전날 보충)에 연구 레포 커밋 · 연구 md를 모아 '일자별 연구조사' 항목을 `POST /erp/ingest/rnd-daily`로 보낸다(아래 §10).
 - 예외(주 1회 재배포, 대표 승인 2026-12-04 agent#38): 맥 LaunchAgent `com.cmbiopharm.rnd-weekly`가 **매주 월요일 08:30 KST**에 erp `rnd_weekly/run_rnd_weekly_mac.sh`를 돌린다 — rnd main 생성기 시험 → 핵심 연구주제 달성도를 그 주차로 rnd `scripts/dashboard/core_topics_weekly.json`에 기록(이 파일 하나만 커밋 · rnd main fast-forward 푸시) → project main `erp_deploy_mac.sh`로 ERP main 시험 전 묶음 통과 시에만 연구개발 화면 재생성 · 배포. 실패하면 배포하지 않고 agent 저장소에 '[자동 알림] ERP 연구개발 주간 재배포 실패' 이슈를 연다. 일별 재배포는 하지 않는다. 기록 `~/Library/Application Support/CMBIOPHARM/rnd-weekly/run.log` · `last_run.json`.
+- 예외(매일 재배포, 대표 승인 2026-12-04 agent#42): 맥 LaunchAgent `com.cmbiopharm.rnd-daily-deploy`가 **매일 02:30 KST**에 같은 실행기를 `--daily`로 돌린다 — 02:00 야간 문헌 수집(rnd Agent 05 `com.cmbiopharm.lit-nightly`) 잠금이 풀리길 최대 50분 기다린 뒤, 주차 기록 · 커밋 없이 rnd main 최신으로 `erp_deploy_mac.sh`(ERP main 시험 전 묶음 통과 시만 배포). 실패 시 agent 이슈 '[자동 알림] ERP 연구개발 매일 재배포 실패'(아래 §14).
 - rnd main `paper-auto`(1시간)는 새 논문 PDF가 있을 때 project `사업/자동화/맥미니/erp_deploy_mac.sh`로 ERP를 재배포한다. 이 스크립트는 `CMBIOPHARM/erp` main을 배포한다(project PR #8 병합, 2026-12-04).
 - 논문 분석 카드(agent#39, rnd PR #6): ERP '논문 원문 확보'에서 올린 논문은 같은 paper-auto가 rnd `scripts/paper_auto/paper_cards.py`로 카드를 만들어 rnd main `논문/분석카드/`에 커밋하고 곧바로 재배포한다. 카드는 **배포 때 Worker에 고정**되므로 카드가 main에 있는데 화면이 '분석 대기'면 재배포가 안 된 것이다 — paper-auto는 main 카드 목록이 마지막 배포본과 다르면 다음 실행에서 다시 배포한다. 새로 올린 논문(48시간 안)은 하루 상한 없이 다음 실행에 분석하고, 모델 실패는 매 실행 재시도 → 3회째 요약 없는 카드로 닫고 `CMBIOPHARM/agent`에 알림 Issue(`mac-작업` + `mac-확인필요`)를 낸다. ERP 배포 3회 연속 실패도 같은 방식으로 알린다. 자세한 것은 rnd `scripts/paper_auto/README.md`.
 
@@ -84,7 +85,6 @@
 
 ## 13. 연구개발 '근거 찾기' · 근거 DB 상시 규칙 (대표 지시 · 확정 2026-12-04, agent#41)
 
-
 - **연구 판단 · DOE · 대외 자료 작성 전에 근거 DB를 먼저 조회한다.** 근거 DB = rnd `data/evidence/`(논문 카드 · 수치 근거, 형식 · 규칙은 rnd `data/evidence/README.md`). 조회는 ERP 연구개발 **'근거 찾기'**(`/erp/rnd/evidence`, 하위 메뉴 '인허가 현황판' 다음) 또는 rnd `python scripts/evidence/ask_evidence.py "질문"`.
 - 공정설계서 · DOE 초안을 만들면 저장 직후 rnd `python scripts/evidence/doe_recommend.py "목표 질문" --attach 초안.md`로 **문헌 근거 추천 조건표**(문헌상 잘 된 조건 범위 · 근거 상위 5개 · 같은 속성 사내 실측)를 붙인다. ERP '근거 찾기' 창의 **'DOE 추천'** 버튼도 같은 표를 만든다.
 - 답 형식은 rnd CLAUDE.md 세 구분: **[문헌]** 논문 · DOI · 원문 문장 · 쪽 / **[우리 데이터]** rnd 실측 경로 · 로트 / **[AI 추론]** 확신도(높음 · 중간 · 낮음). 문헌값은 사내 실측보다 낮은 신뢰, 사내 실측과 부딪히면 '충돌'로 표시한다. 답의 [문헌] · [우리 데이터] 줄은 근거 DB · 연구 기록에 실제로 있는 id만 남긴다(지어낸 근거는 버림).
@@ -93,4 +93,13 @@
 - **사내 전용 — 외부 반출 금지**(제알바 등 포함). 근거 DB · 답에는 사내 실측 · 고객명 · 공정 조건이 있다. ERP Access 밖으로 내보내는 API · 링크 · 내보내기를 만들지 않는다. 대외 자료(제품 규격 · 인허가 · 투자자)에는 rnd `data/evidence/public_refs/<주제>.md`(DOI가 있는 공개 문헌만, 유출 검사 통과)만 쓴다.
 - 경쟁 제품 · 기술 비교(rnd `data/evidence/competitors.md`): 해외 · 국내 제품 대비 우리 칸은 **'재현 수준 · 같은 급 · 비교 시험 전'**만 쓴다. **'더 좋다 · 우수 · 능가 · best' 류 금지**, 줄마다 출처.
 - 2단계(Claude 표 · 그림 · 스캔 추출)와 3단계(결정 기록)는 설계만 되어 있다(rnd `data/evidence/설계_2-3단계.md`). 실행 · 결제 · ERP 새 표는 대표 결정 뒤.
-- 원본: ERP `README.md` '근거 찾기' 절 · `AGENTS.md` 10항, rnd `data/evidence/README.md` · `AGENTS.md` '근거 DB' 절.
+- 원본: ERP `README.md` '근거 찾기' 절 · `AGENTS.md` 11항(agent#42 병합 뒤 번호, 그 전엔 10항), rnd `data/evidence/README.md` · `AGENTS.md` '근거 DB' 절.
+
+## 14. '논문 원문 확보' 탭 — 미확보 목록 매일 갱신 · '구할 수 없음' 수동 체크 상시 규칙 (대표 승인 · 정정 2026-12-04, agent#42)
+
+- **목록 원본 = rnd `연구/문헌감시/논문목록.json`**. 맥 rnd Agent 05 야간 문헌 수집(`com.cmbiopharm.lit-nightly`, 매일 02:00 KST: 세부 주제 자동 확장 · PubMed/Crossref/Semantic Scholar 수집(외부 요청 하루 300) · 원문 상태 갱신, 금요일 요청 20편)이 정해진 산출물만 rnd main에 커밋하고, `com.cmbiopharm.rnd-daily-deploy`(02:30)가 화면을 다시 배포한다. 탭 맨 위 줄 "목록 갱신: 매일 02:00 · 마지막 갱신 · 오늘 새로 추가 n편 · 이번 주 자동 추가 주제". 요청목록 xlsx · 문헌 대장 경로는 `논문목록.json`이 없을 때만 쓰는 대체 경로다.
+- **'구할 수 없음'은 사람이 체크할 때만 바뀐다.** 미확보 목록 줄마다 버튼 → 사유(유료 · 구독 없음 / 요청 실패 / 서지 불명 / 학위논문 · 비공개 / 기타 + 메모, 빈칸 허용) → ERP D1 `paper_unavailable`(누가 · 언제, 해제해도 행은 남김). 연구개발 화면에 들어오는 회사 계정이면 누구나 체크 · 해제. 요청목록 시트의 '구할수없음 · 보류' 표기도 같은 취급.
+- 체크한 논문은 미확보 상위 20건 · 금요일 요청 대상 · 확보율 분모에서 빠지고, 화면의 접힌 '구할 수 없음 n편'(체크한 날 · 사유)에서 되돌린다. 야간 수집이 D1을 읽어(`erp_sync.py`, 이메일 · 메모는 rnd에 안 남김) `논문목록.json` 상태에 반영한다.
+- **자동으로 '구할 수 없음'을 정하지 않는다.** 자동은 회색 '받기 어려울 수 있음'(요청 후 3주 · DOI 없음) 힌트만. PDF가 들어오면(화면 올리기 · Paper_RAW) 체크돼 있어도 자동으로 '확보'. 대체(무료 전문 리뷰) 추천은 체크된 논문에만.
+- 확보율 분모 = 출처 · 요청 논문 중 구할 수 없음이 아닌 것. 자동 수집 미요청은 분모 밖 "자동 수집 미요청 n편(금요일마다 20편씩 요청 대상)"으로 따로 보인다.
+- 원본: ERP `AGENTS.md` 12항 · `README.md` '구할 수 없음 체크 · 매일 갱신' 절, rnd `agents/AGENT-05-문헌특허수집.md` §10 · `scripts/dashboard/README.md` 집계 규칙.
