@@ -51,6 +51,9 @@ write_report() {
     printf '# %s 일일 업무보고\n\n' "${report_date}"
     printf -- '- 집계 기간: `%s` ~ `%s`\n' "${display_start}" "${display_end}"
     printf -- '- 생성 주체: Agent 00 Mac 자동화\n\n'
+    # Claude 인증 만료 경고(대표 지시 2026-12-05): 만료 3일 전부터 맨 위에. 갱신은 대표가 직접 — 여기서는 알리기만 한다.
+    auth_banner="$(python3 "${script_dir}/claude_login_check.py" --banner 2>/dev/null || true)"
+    [[ -n "${auth_banner}" ]] && printf '%s\n\n' "${auth_banner}"
 
     run_count=0
     pull_count=0
@@ -154,6 +157,7 @@ write_report() {
     printf -- '- Orca: %s\n' "${orca_state}"
     printf -- '- Google Drive: %s\n' "${drive_state}"
     printf -- '- Mac 시뮬레이터: %s\n' "${simulator_state}"
+    python3 "${script_dir}/claude_login_check.py" --line 2>/dev/null || printf -- '- Claude 인증 만료: 확인 실패\n'
     printf -- '- 시스템 잠자기 값: `%s`\n' "${sleep_value:-확인 실패}"
     printf -- '- 디스크: %s\n' "${disk_state:-확인 실패}"
   } > "${output_file}"

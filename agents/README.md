@@ -71,6 +71,7 @@ rnd main `scripts/paper_auto/run_paper_auto.py`(launchd `com.cmbiopharm.paper-au
 | 논문 카드 2단계(실험 행) | 매 실행 `paper_cards.py`, **대표 확인 뒤 `--backlog on`** 으로만 켬. 켜면 22:00~07:00 KST 하루 150편 · 한 번 10편, 끝나면 하루 20편으로 자동 복귀 + 알림 Issue | 카탈로그의 '대기' 논문 | rnd `논문/분석카드/` + `scripts/capsim/data/literature_rows.json` | Claude(구독) |
 | 실험 행 검증 | 매 실행 `python -m capsim rowverify` (규칙 · 통계 · 사내 실측 대조 · 등급). 켜면 밤에 `--gpt`(지팀장 2차 추출, 한 번 20행), 월요일 첫 밤 `--weekly`(20행 재추출 + 사람 확인 10행) | `literature_rows.json`, Drive 원문, `inhouse.json` | `literature_rows.json` 검증 상태 · 이력, `연구/AI_소재예측/문헌점검/실험행_검증현황.md` · `주간검증_YYYY-Www.md` | 0 / GPT(구독) |
 | 일일 업무보고 칸 | 매일 07:00 `scripts/generate_daily_report.sh` → rnd `scripts/paper_auto/daily_status.py` | rnd origin/main(git show) · paper-auto 상태 폴더 | 보고서 '문헌 데이터' 절(카드 진행 · 예상 완료일 · 검증 상태 · 미분류 · 홀드아웃 오차 추이) | 0 |
+| Claude 인증 만료 경고 | 매일 07:00 `scripts/generate_daily_report.sh` → `scripts/claude_login_check.py` | `claude auth status` 의 loginExpiresAt(키체인) · `~/.cmb_claude_oauth_token.txt` 저장일 + 365일(또는 `.expires` 파일) | 만료 3일 전부터 보고서 맨 위 경고, '실행 환경' 칸에 만료일 한 줄. 갱신은 대표가 직접(대표 지시 2026-12-05) | 0 |
 
 - 로그 · 상태: `~/Library/Application Support/CMBIOPHARM/paper-auto/` 의 `run.log` · `last_run.json` · `cards_state.json` · `cards_config.json` · `catalog_cache.json` · `rowverify_state.json` · `holdout_history.json`.
 - 모델 상수(`calibration.json`)는 이 단계들이 바꾸지 않는다. 문헌 판정을 적합에 반영(`literature_review.json` `apply_to_fit`)하거나 상수를 바꾸는 것은 대표 확인 뒤 사람이 한다.
