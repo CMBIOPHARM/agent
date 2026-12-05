@@ -20,7 +20,7 @@
 | Agent 10 | 주주 전용 시세판 — `cmpguide.com/value`(Access 이메일 OTP · 주주만). 소식 → 채점표 → AI 추정가 · 주주 본인 보유 평가. 원본 `CMBIOPHARM/value`, 맥 `com.cmbiopharm.value-auto`(10분: AI 초안 PR · main 변경 시 시험 → 배포), 사이드바 `③💰` | 운영 중(대표 메일만 허용, 주주 메일 추가 대기) | `AGENT-10-주주시세판.md` |
 | Agent 09 | ERP 전담 — 사내 ERP(cmpguide.com/erp) 개발 · 시험 · 배포 준비. 원본 `CMBIOPHARM/erp`(2026-12-04 rnd `사업/ERP/`에서 분리), 맥 사이드바 `②🧾` (지시 시). 연구개발 '일자별 연구조사' 탭은 맥 `com.cmbiopharm.rnd-daily`가 매일 20:40 · 07:30 갱신, R&D 현황판 핵심 연구주제 주차별 달성도 기록 · 연구개발 화면 재배포는 `com.cmbiopharm.rnd-weekly`가 매주 월 08:30, 논문 원문 확보 탭 목록 갱신 재배포는 `com.cmbiopharm.rnd-daily-deploy`가 매일 02:30 | 운영 중 | `AGENT-09-ERP.md` |
 
-번호 메모: Agent 05 · 06은 `CMBIOPHARM/rnd`의 `agents/README.md`에서 문헌 · 특허 수집, 분석의뢰 관리로 쓰고 있다(Agent 05는 2026-12-04 agent#42로 맥 가동 — LaunchAgent `com.cmbiopharm.lit-nightly` 매일 02:00, 역할 문서 rnd `agents/AGENT-05-문헌특허수집.md`). 새 번호는 두 등록부를 함께 보고 정한다.
+번호 메모: Agent 05 · 06은 `CMBIOPHARM/rnd`의 `agents/README.md`에서 문헌 · 특허 수집, 분석의뢰 관리로 쓰고 있다(Agent 05는 2026-12-04 agent#42로 맥 가동 — LaunchAgent `com.cmbiopharm.lit-nightly` 매일 02:00, 역할 문서 rnd `agents/AGENT-05-문헌특허수집.md`. 2026-12-06 대표 지시로 흐름 변경: 주제 13개, 매일 원문확보 — 찾은 논문은 그날 무료본 탐색 → 무료본은 Drive 원문확보 폴더로 자동 확보 · 카드 · 실험 행까지, 유료는 원문 요청목록 '요청' → ERP 현황판(DOI · 출판사 버튼). 요청 메일 · 금요일 주 20편 묶음 없음 — rnd#17 · erp#23). 새 번호는 두 등록부를 함께 보고 정한다.
 
 에이전트 번호는 한 번 실제 업무에 사용하기 시작하면 다른 역할에 재사용하지 않는다. 역할이 종료되면 문서를 삭제하지 않고 상태를 `중지` 또는 `보관`으로 바꾼다.
 
@@ -124,5 +124,6 @@ rnd main `scripts/paper_auto/run_paper_auto.py`(launchd `com.cmbiopharm.paper-au
 | 2026-12-04 18:50 | 맥미니 Agent 08(Claude Opus 5.5) | agent#41: 논문 근거 DB(rnd `data/evidence/`) · ERP 연구개발 '근거 찾기'(DOE 추천 버튼 · 맥 Claude 세 구분 답 · LaunchAgent `com.cmbiopharm.evidence-ask`) · '연구 판단 · DOE · 대외 자료 전에 근거 DB 먼저 조회' 상시 규칙(`AGENT-09-ERP.md` §13) |
 | 2026-12-04 19:00 | 맥미니 Agent 08(Claude Opus 5.5) | agent#42: rnd Agent 05 야간 문헌 수집 맥 가동(`com.cmbiopharm.lit-nightly` 02:00) · ERP 논문 원문 확보 탭 매일 갱신(`com.cmbiopharm.rnd-daily-deploy` 02:30) · '구할 수 없음' 수동 체크 상시 규칙(`AGENT-09-ERP.md` §14) |
 | 2026-12-04 19:50 | 맥미니 Agent 08(Claude Opus 5.5) | agent#53: 원문 요청목록 단일 원천(rnd `논문/원문확보/원문확보_요청목록.json`) · 대화 중 기록 도구(`paper_request_add.py`) 규칙을 최상단 `AGENTS.md` 파일과 산출물에 추가, `AGENT-09-ERP.md` §15(요청 칸 · 거르기 · 14일 · paper-auto 추적) |
+| 2026-12-06 08:40 | 맥미니 총괄(Claude Opus 5.5) | Agent 05 흐름 변경 반영(대표 지시 2026-12-06): 매일 원문확보(무료본 자동 확보 · 유료는 요청 → ERP 현황판 DOI · 출판사 버튼), 요청 메일 · 금요일 묶음 없음, 주제 13개, ERP 현황판 목록 등록일(`AGENT-09-ERP.md` §14 · §15, rnd#17 · erp#23) |
 | 2026-12-05 10:45 | 맥미니 Agent 08(Claude Opus 5.5) | agent#57: 대화 수집기 후보를 `[웹 문헌]` 칸만 · 보유(Paper_RAW 목록 · 분석 카드) · 이미 요청(상태 무관) · Elicit 대조로 중복 없이, 사유별 건수 기록(`AGENT-09-ERP.md` §15, rnd#13) |
 | 2026-12-04 19:30 | 맥미니 Agent 08(Claude Opus 5.5) | agent#54: 최상위 `AGENTS.md` 현행화 — 대화 기록(`CMBIOPHARM/agent-conversations`) Windows 예외 작업 명시 · 통합 감시 등록, 고민지도 자동 갱신 폐지 반영, Windows 잔류 자동화 3건 · Mac 이관 3건(12-07 이후 해제) 목록 |
