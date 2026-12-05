@@ -1,7 +1,7 @@
 # Agent 03 — 매일 업무일지 요약·점검, 주간 정리
 
 - 기록일: 2026-10-17
-- 상태: 운영 중 — 주간 정리 v0(일요일 10:00, Mac launchd `com.cmbiopharm.weekly-review`). 일일요약은 2026-10-18 대표 지시로 중지(launchd 해제, 스크립트는 수동 실행용으로 유지)
+- 상태: 운영 중 — 주간 업무중점 초안(토 · 일 10:00, Mac launchd `com.cmbiopharm.weekly-review` 하나, 2026-12-04부터 ERP로 출력 — §4-4). 이전 방식 주간 정리 v0 Word는 `WEEKLY_OUTPUT=drive`로만. 일일요약은 2026-10-18 대표 지시로 중지(launchd 해제, 스크립트는 수동 실행용으로 유지)
 - 상위 규칙: 최상단 `AGENTS.md`. 이 문서는 그 규칙을 구체화하며 변경하지 않는다.
 - 관련: `Agent 04` 주간 업무지시·주간 요약(`CMBIOPHARM/rnd`의 `agents/AGENT-04-주간업무지시.md`)
 
@@ -30,7 +30,7 @@ Agent 03의 역할은 `매일 루틴 업무`로 등록돼 있으며, 이 업무�
 | 작업 | 주기 | 기기 | 등록 |
 |---|---|---|---|
 | 일일요약·점검 | **중지**(2026-10-18). 필요하면 `--date`로 수동 실행 | Mac mini | launchd 해제됨 |
-| 주간 정리 v0 (Word) | 매주 일요일 10:00 KST | Mac mini | launchd `com.cmbiopharm.weekly-review` |
+| 주간 업무중점 초안 → ERP (§4-4, Agent 04 역할 통합) | 매주 토 · 일 10:00 KST | Mac mini | launchd `com.cmbiopharm.weekly-review`(시각 두 개, 작업 하나) |
 | v1 발행 감시 (대표 메모) | 10분마다 | Mac mini | launchd `com.cmbiopharm.weekly-release` |
 
 - 직원 일지는 보통 18:00~18:45에 올라온다(2026-10 기준 파일 수정 시각). 20:30은 Drive 동기화 여유를 둔 시각이다.
@@ -100,6 +100,24 @@ python3 -I scripts/daily_worklog/publish_summary.py --release \
 - 수동 실행: `bash scripts/weekly_review/run_weekly_review.sh --next-monday YYYY-MM-DD [--only 이름] [--mode shadow]`
 - v1 이상은 아래 §4-3 메모 규칙으로만 발행한다.
 
+### 4-4. 주간 업무중점 → ERP (2026-12-04 대표 지시, agent#46) — 현재 방식
+
+`config/daily_worklog.conf`의 `WEEKLY_OUTPUT=erp`일 때 §4-2 · §4-3 대신 이 방식으로 돈다. Agent 04(rnd `agents/AGENT-04-주간업무지시.md`)의 토요일 차주 초안 · 일요일 주간 요약을 이 LaunchAgent 하나가 맡는다.
+
+- 출력: 사내 ERP **업무 · 인사 → 주간 업무중점**(`cmpguide.com/erp/hr/weekly`). 수신 창구 `POST /erp/ingest/weekly`, 전용 토큰 `~/.cmb_erp_weekly_token.txt`(Worker 비밀값 `WEEKLY_TOKEN`, erp 저장소 `setup_weekly_ingest.py`가 만든다. Git에 넣지 않는다).
+- **드라이브 Word · PDF 초안은 만들지 않는다.** 공유 드라이브 `주간_업무중점/` v0도 올리지 않는다. PDF는 ERP 화면의 `인쇄 · PDF`로만 만든다.
+- 한 주에 카드 하나, 표 `# · 할 일 · 담당(문재훈 · 배현민 · 공동) · 기한(금주 중) · 완료 기준 · 이월`. **AI 초안은 한 주 전체(두 사람 합산) 10개까지** — 프롬프트가 10개 이내로 쓰고, `erp_weekly.py`가 우선순위 상위 10개만 보내며 넘친 것은 `미룬 것` 한 줄로 남긴다. 수신 창구도 11개 이상은 거부한다. 대표는 ERP에서 개수 제한 없이 고친다.
+- 흐름: 토 10:00 차주 초안 → 일 10:00 다시 생성(대표가 아직 안 고친 초안만 교체, 고쳤거나 승인한 주는 표를 그대로 두고 지난주 대조만 갱신) → 대표 수정 · 승인(v1, v2 … 판마다 바뀐 줄 기록) → 직원 공개(직원은 본인 + 공동 줄만).
+- 입력: §4-2 입력(지난주 일지, rnd 커밋, 카톡, 드라이브 완성본)에 더해
+  - **E. ERP 지난주 승인본과 코멘트**(`erp_weekly.py fetch`) — 지난주 중점 기준. 코멘트는 모델 입력과 Mac `runs/` 폴더에만 쓰고 Git · Drive · 외부로 옮기지 않는다.
+  - **M. 대표 할 일 메모** — 차주 폴더(`09. 인사/01. 차주업무지시/<주>/`)의 `*메모*.txt|.md`(`_결과` 제외). 평일 메모 수정 대신 ERP 카드에서 고치는 것이 기본이지만, 메모가 있으면 최우선 입력으로 읽는다.
+- 프롬프트 `prompt_weekly_erp.md`(두 사람 한 번에), 생성 제한 40분.
+- ERP로 못 보내면(토큰 · 연결 · 거부): 사람별 Word 대체본 `<주>_주간정리_<이름>_v0.docx`를 **대표 내 드라이브(DRAFT_DIR/<주>)에만** 저장하고 FAIL 알림. 재전송 명령이 로그에 남는다.
+- 지난 주차 가져오기(1회): `python3 scripts/weekly_review/backfill_weekly_erp.py [--dry]` — 주차마다 사람별 대표 완성본 V 최고 → 대표 검토본 v≥1 → 초안 v0 → Agent 04 초안 PDF 순으로 하나를 골라 '승인(과거)' v1로 넣는다. 이미 있는 주차는 건드리지 않는다. 실패 주차는 끝에 `실패` 줄로 보고.
+- 수동 실행: `bash scripts/weekly_review/run_weekly_review.sh --next-monday YYYY-MM-DD [--mode shadow]`(shadow = ERP에 보내지 않고 개수만 확인). `--only`는 drive 방식에서만 쓴다.
+- 등록: `bash scripts/weekly_review/install_weekly_review.sh`(conf의 `WEEKLY_OUTPUT`을 읽어 erp면 토 · 일, drive면 일요일만).
+- `com.cmbiopharm.weekly-release`(대표 메모 `v1발행` → 공유 드라이브 vN)는 지난 주차 문서용으로 그대로 둔다. ERP 주차의 공개는 ERP 승인 버튼이 한다.
+
 ### 4-3. v1 발행 규칙 — 대표 메모 (2026-10-18 대표 지시)
 
 1. 대표가 v0 폴더(`09. 인사/01. 차주업무지시/<주>/`)에 메모장으로 수정 내역·지시를 적어 `.txt`(또는 `.md`)로 저장한다. 파일 이름은 자유다.
@@ -131,7 +149,10 @@ python3 -I scripts/daily_worklog/publish_summary.py --release \
 | `scripts/weekly_review/collect_week.py` | 완성본 PDF·주간 일지·rnd 커밋 목록 추출 |
 | `scripts/weekly_review/prompt_weekly.md` | 주간 정리 규칙과 JSON 형식 |
 | `scripts/weekly_review/render_weekly_docx.py` | JSON → Word(표, 상태 색, 쪽 나눔). 표준 라이브러리만 사용 |
-| `scripts/weekly_review/install_weekly_review.sh` | 일요일 10:00 launchd 등록·해제(`--remove`) |
+| `scripts/weekly_review/install_weekly_review.sh` | launchd 등록·해제(`--remove`). erp 방식 토 · 일 10:00, drive 방식 일요일 10:00 |
+| `scripts/weekly_review/erp_weekly.py` | ERP 수신 창구 클라이언트: 지난주 읽기(`fetch`), 초안 보내기(`post`, 10개 상한), Word 대체본용 나누기(`split`) |
+| `scripts/weekly_review/prompt_weekly_erp.md` | ERP 방식 규칙 — 한 주 전체 10개, 담당 · 공동, JSON 형식 |
+| `scripts/weekly_review/backfill_weekly_erp.py` | 드라이브 지난 주차 → ERP '승인(과거)' 가져오기 |
 | `scripts/weekly_review/release_watch.py`, `run_release_watch.sh` | 대표 메모 `v1발행` 감시와 v1 이상 발행(§4-3) |
 | `scripts/weekly_review/prompt_revise.md` | v1 반영 규칙(메모에 적힌 것만 수정) |
 | `scripts/weekly_review/install_release_watch.sh` | 10분 주기 발행 감시 launchd 등록·해제(`--remove`) |
@@ -164,7 +185,7 @@ bash scripts/daily_worklog/install_daily_worklog.sh --remove # 해제
 
 ## 8. 다른 에이전트와의 인계
 
-- **Agent 04(주간 업무지시·주간 요약)**: 주간 정리 v0(§4-2)이 Agent 04 문서 §4-2의 일요일 `주간 요약·차주 정리` 작업을 대표 양식으로 대신한다. 그 일요일 작업은 Mac에 따로 등록하지 않는다. 토요일 차주 업무지시 초안(클라우드)은 그대로 둔다.
+- **Agent 04(주간 업무지시·주간 요약)**: 2026-12-04(agent#46)부터 Agent 04의 토요일 차주 초안과 일요일 주간 요약 · 차주 정리를 이 LaunchAgent(`com.cmbiopharm.weekly-review`, 토 · 일 10:00) 하나가 ERP로 낸다(§4-4). 클라우드 예약 작업은 2026-12-04 확인 때 없었다(드라이브의 Agent 04 PDF 초안은 10-12주 1건뿐). 다른 기기 · 클라우드에 같은 작업을 다시 등록하지 않는다.
 - **Agent 04 입력**: Agent 04가 `일일 요약`을 입력으로 쓸 때 같은 상위 폴더 `09. 인사/01. 차주업무지시/YYYY-MM-DD주/`(그 주 월요일)의 `_일일요약_v0*.docx`와 공유 드라이브의 v1 이상을 읽는다. 둘 다 있으면 가장 높은 v 번호가 대표 검토본이다.
 - Agent 01(연구개발)은 일지의 실험 결과를 연구 문서로 옮길 때 원본 일지를 직접 본다. 요약은 참고용이다.
 - 저장 위치·기기·실행 주기 변경은 Agent 00이 조정한다.
@@ -181,6 +202,7 @@ bash scripts/daily_worklog/install_daily_worklog.sh --remove # 해제
 
 | 일시 | 내용 |
 |---|---|
+| 2026-12-04 | agent#46 대표 지시: 주간 업무중점을 드라이브 대신 ERP로(§4-4). 토 · 일 10:00 LaunchAgent 하나로 Agent 04 통합, 한 주 전체 AI 초안 10개 상한, ERP 지난주 승인본 · 코멘트와 차주 폴더 메모를 입력으로, 드라이브 Word · 공유 v0 중지(ERP 실패 때만 내 드라이브 대체본), 지난 주차 가져오기 스크립트 |
 | 2026-12-04 | 대표 지시: 주간 정리 v0을 메모 없이도 공유 드라이브 `주간_업무중점/<주>/`에 함께 저장 |
 | 2026-10-25 | 반복된 EDEADLK(10-25 일요일 실행 실패, 배현민 메모 미발행) 근본 수정: launchd 프로세스는 Drive 미내려받기 파일을 열 수 없어 `cmb-materialize`로 내려받기 정책을 켬. 주간·발행 LaunchAgent 재등록 |
 | 2026-10-25 | 대표 지시: 주간 정리 양식에서 뒤쪽 근거 열과 참고란 삭제(JSON에는 유지) |

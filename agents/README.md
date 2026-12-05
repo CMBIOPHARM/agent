@@ -10,8 +10,8 @@
 | Agent 00 | 전체 운영·저장·기기·전문 에이전트 조정 | 운영 중 | `../AGENTS.md` |
 | Agent 01 | 연구개발 | 설계 예정 | 추후 작성 |
 | Agent 02 | 시뮬레이션 강화 | 설계 예정 | 추후 작성 |
-| Agent 03 | 매일 루틴 업무 — 주간 정리 v0 Word (일 10:00, Mac). 일일요약은 중지 | 운영 중 | `AGENT-03-매일업무일지.md` |
-| Agent 04 | 주간 업무지시·주간 요약 (토 10시 차주 지시 초안, 일 10시 주간 요약·차주 정리 초안) | 준비 | `CMBIOPHARM/rnd`의 `agents/AGENT-04-주간업무지시.md` |
+| Agent 03 | 매일 루틴 업무 — 주간 업무중점 초안을 ERP로(토 · 일 10:00, Mac `com.cmbiopharm.weekly-review`, agent#46). 일일요약은 중지 | 운영 중 | `AGENT-03-매일업무일지.md` |
+| Agent 04 | 주간 업무지시·주간 요약 — ERP '주간 업무중점'(cmpguide.com/erp/hr/weekly) 초안. 실행은 Agent 03의 Mac LaunchAgent 하나(토 · 일 10:00)로 통합(agent#46) | 운영 중(ERP 배포 뒤) | `CMBIOPHARM/rnd`의 `agents/AGENT-04-주간업무지시.md` |
 | Agent 05 | 미지정 | 비어 있음 | 추후 작성 |
 | Agent 07 | 다운로드 수신 정리 — Windows 다운로드 폴더를 재무(통장 · 카드 · 홈택스 · 계산서 · 구매증빙) · R&D(분석 원자료 · 세기원 결과 · Elicit · 논문) Drive 폴더로 자동 분류, 분석 원자료가 들어오면 Agent 02 시뮬레이터 데이터 갱신 호출 (15분, Windows) | 운영 중 | `AGENT-07-다운로드수신정리.md` |
 | Agent 08 | 맥 지시 수신 — 윈도우 Orca가 `mac-작업` 라벨 Issue로 지시하면 맥미니가 5분 안에 찾아 Orca 작업공간(사이드바 `①📥지시`)에서 Claude로 실행, 결과·PR을 Issue로 회신 (5분, Mac) | 운영 중 | `AGENT-08-맥지시수신.md` |
@@ -117,6 +117,7 @@ rnd main `scripts/paper_auto/run_paper_auto.py`(launchd `com.cmbiopharm.paper-au
 | 2026-12-04 12:30 | 페 총괄(Claude Opus 5.5) | Agent 09(ERP 전담) 등록 — 전용 저장소 `CMBIOPHARM/erp` 분리, 통합 감시 · 맥 지시 수신 대상에 추가 |
 | 2026-12-04 13:45 | 페 총괄(Claude Opus 5.5, 맥) | agent#27: ERP '어제 연구조사' 칸 삭제 → 연구개발 '일자별 연구조사' 탭 · 매일 자동 갱신 상시 규칙(`AGENT-09-ERP.md` §10) |
 | 2026-12-04 16:15 | 맥미니 Agent 08(Claude Opus 5.5) | agent#35: ERP R&D 현황판 메인에서 '논문 원문 확보' 영역 삭제(중제목 탭과 중복, 탭은 전용 화면) · 메인 = 핵심 연구주제 달성도 상시 규칙(`AGENT-09-ERP.md` §11) |
+| 2026-12-04 18:45 | 맥미니 Agent 08(Claude Opus 5.5) | agent#46: 주간 업무중점 드라이브 → ERP. Agent 04 실행 위치를 Mac `com.cmbiopharm.weekly-review`(토 · 일 10:00) 하나로 정리(클라우드 예약 작업 없음 확인) |
 | 2026-12-04 19:30 | 맥미니 Agent 08(Claude Opus 5.5) | agent#48: 매일 업무일지를 ERP로 — 쓰기 · 끌어다 놓기 · Drive 일일 보고서 백필 · 날짜별 요약 · 누적, 맥 `com.cmbiopharm.worklog-sync`(5분) 등록, 주간 정리 입력을 ERP 업무일지 우선으로(`AGENT-09-ERP.md` §16) |
 | 2026-12-05 15:50 | Agent 10(Claude Opus 5.5, 맥) | Agent 10(주주 전용 시세판) 등록 — 전용 저장소 `CMBIOPHARM/value` 신설, 통합 감시 · 맥 지시 수신 대상에 추가 |
 | 2026-12-04 18:15 | 맥미니 Agent 08(Claude Opus 5.5) | agent#40: ERP 연구개발 '보유 논문 · 분석 데이터' 탭(논문 원문 확보 옆) 화면 구성 · 자동 갱신(paper-auto → rnd `논문/paper_library.json`) · 유출 검사 상시 규칙(`AGENT-09-ERP.md` §12) |
