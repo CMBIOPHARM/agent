@@ -59,6 +59,24 @@
 - 대표 판단이 필요하면 `mac-확인필요`로 묻는다. 댓글로 답하고 라벨을 떼면 같은 작업공간에서 이어서 시작한다.
 - 로그는 `~/Library/Logs/CMBIOPHARM/mac-inbox.log`에 남긴다.
 
+## 문헌 데이터 · 보유 논문 탐색 (paper-auto 확장, 대표 지시 2026-12-05)
+
+rnd main `scripts/paper_auto/run_paper_auto.py`(launchd `com.cmbiopharm.paper-auto`, 1시간, Mac) 한 작업 안에서 돈다. 새 정기 작업을 따로 만들지 않았다. 담당: 문헌 · 모델 데이터는 rnd Agent 02(시뮬레이터 데이터 갱신), ERP 화면은 Agent 09.
+
+| 단계 | 실행 · 주기 | 입력 | 출력 | 토큰 |
+|---|---|---|---|---|
+| 문헌 점 점검표 | 매 실행 `python -m capsim litreview --drive` | rnd `scripts/capsim/data/literature.json` + 판정 `literature_review.json` | rnd `연구/AI_소재예측/문헌점검/관계별_문헌점.md`, Drive `00. AI_R&D_Knowledge_Base/CaPSim/문헌점검/문헌점_YYYY-MM-DD.csv`(바뀐 때만, 같은 이름은 `_HHMM`) | 0 |
+| ERP 카테고리 수정 가져오기 | 매 실행 `scripts/paper_auto/category_sync.py` | ERP D1 `paper_category_edits`(읽기 전용, 토큰 `~/.cloudflare_erp_token.txt`) | rnd `논문/paper_category_overrides.json` | 0 |
+| 보유 논문 카탈로그 | 매 실행 `scripts/paper_auto/paper_catalog.py` | Drive `Paper_RAW` 전 폴더 · `Elicit_RAW` · rnd `논문/` PDF(읽기만 — 옮기거나 이름 바꾸지 않음), 카드, 카테고리 트리 `data/paper_categories.json` | rnd `논문/paper_catalog.json`(논문 한 편 = 한 줄, Drive 파일 id) → ERP 재배포 | 0 |
+| 논문 카드 2단계(실험 행) | 매 실행 `paper_cards.py`, **대표 확인 뒤 `--backlog on`** 으로만 켬. 켜면 22:00~07:00 KST 하루 150편 · 한 번 10편, 끝나면 하루 20편으로 자동 복귀 + 알림 Issue | 카탈로그의 '대기' 논문 | rnd `논문/분석카드/` + `scripts/capsim/data/literature_rows.json` | Claude(구독) |
+| 실험 행 검증 | 매 실행 `python -m capsim rowverify` (규칙 · 통계 · 사내 실측 대조 · 등급). 켜면 밤에 `--gpt`(지팀장 2차 추출, 한 번 20행), 월요일 첫 밤 `--weekly`(20행 재추출 + 사람 확인 10행) | `literature_rows.json`, Drive 원문, `inhouse.json` | `literature_rows.json` 검증 상태 · 이력, `연구/AI_소재예측/문헌점검/실험행_검증현황.md` · `주간검증_YYYY-Www.md` | 0 / GPT(구독) |
+| 일일 업무보고 칸 | 매일 07:00 `scripts/generate_daily_report.sh` → rnd `scripts/paper_auto/daily_status.py` | rnd origin/main(git show) · paper-auto 상태 폴더 | 보고서 '문헌 데이터' 절(카드 진행 · 예상 완료일 · 검증 상태 · 미분류 · 홀드아웃 오차 추이) | 0 |
+| Claude 인증 만료 경고 | 매일 07:00 `scripts/generate_daily_report.sh` → `scripts/claude_login_check.py` | `claude auth status` 의 loginExpiresAt(키체인) · `~/.cmb_claude_oauth_token.txt` 저장일 + 365일(또는 `.expires` 파일) | 만료 3일 전부터 보고서 맨 위 경고, '실행 환경' 칸에 만료일 한 줄. 갱신은 대표가 직접(대표 지시 2026-12-05) | 0 |
+
+- 로그 · 상태: `~/Library/Application Support/CMBIOPHARM/paper-auto/` 의 `run.log` · `last_run.json` · `cards_state.json` · `cards_config.json` · `catalog_cache.json` · `rowverify_state.json` · `holdout_history.json`.
+- 모델 상수(`calibration.json`)는 이 단계들이 바꾸지 않는다. 문헌 판정을 적합에 반영(`literature_review.json` `apply_to_fit`)하거나 상수를 바꾸는 것은 대표 확인 뒤 사람이 한다.
+- PDF는 Git · ERP · Worker · R2 에 올리지 않는다(ERP는 Drive 파일 id 링크만). 카테고리는 보기용이며 Drive 폴더 구조와 무관하다.
+
 ## Mac launchd의 Google Drive 접근
 
 - launchd 작업은 권한 없이 `~/Library/CloudStorage`를 읽지 못한다. Drive를 쓰는 작업은 `scripts/macos_runner/build_drive_runner.sh`로 만든 `cmb-drive-runner`를 거쳐 실행하고, 이 실행기에만 전체 디스크 접근 권한을 준다.
@@ -100,3 +118,4 @@
 | 2026-12-04 19:00 | 맥미니 Agent 08(Claude Opus 5.5) | agent#42: rnd Agent 05 야간 문헌 수집 맥 가동(`com.cmbiopharm.lit-nightly` 02:00) · ERP 논문 원문 확보 탭 매일 갱신(`com.cmbiopharm.rnd-daily-deploy` 02:30) · '구할 수 없음' 수동 체크 상시 규칙(`AGENT-09-ERP.md` §14) |
 | 2026-12-04 19:50 | 맥미니 Agent 08(Claude Opus 5.5) | agent#53: 원문 요청목록 단일 원천(rnd `논문/원문확보/원문확보_요청목록.json`) · 대화 중 기록 도구(`paper_request_add.py`) 규칙을 최상단 `AGENTS.md` 파일과 산출물에 추가, `AGENT-09-ERP.md` §15(요청 칸 · 거르기 · 14일 · paper-auto 추적) |
 | 2026-12-05 10:45 | 맥미니 Agent 08(Claude Opus 5.5) | agent#57: 대화 수집기 후보를 `[웹 문헌]` 칸만 · 보유(Paper_RAW 목록 · 분석 카드) · 이미 요청(상태 무관) · Elicit 대조로 중복 없이, 사유별 건수 기록(`AGENT-09-ERP.md` §15, rnd#13) |
+| 2026-12-04 19:30 | 맥미니 Agent 08(Claude Opus 5.5) | agent#54: 최상위 `AGENTS.md` 현행화 — 대화 기록(`CMBIOPHARM/agent-conversations`) Windows 예외 작업 명시 · 통합 감시 등록, 고민지도 자동 갱신 폐지 반영, Windows 잔류 자동화 3건 · Mac 이관 3건(12-07 이후 해제) 목록 |

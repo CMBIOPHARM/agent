@@ -51,6 +51,9 @@ write_report() {
     printf '# %s 일일 업무보고\n\n' "${report_date}"
     printf -- '- 집계 기간: `%s` ~ `%s`\n' "${display_start}" "${display_end}"
     printf -- '- 생성 주체: Agent 00 Mac 자동화\n\n'
+    # Claude 인증 만료 경고(대표 지시 2026-12-05): 만료 3일 전부터 맨 위에. 갱신은 대표가 직접 — 여기서는 알리기만 한다.
+    auth_banner="$(python3 "${script_dir}/claude_login_check.py" --banner 2>/dev/null || true)"
+    [[ -n "${auth_banner}" ]] && printf '%s\n\n' "${auth_banner}"
 
     run_count=0
     pull_count=0
@@ -128,6 +131,19 @@ write_report() {
       fi
     done < "${registry}"
 
+    # 문헌 데이터(CaPSim 문헌 · 논문 카드 · 실험 행 검증, 대표 지시 2026-12-05 보고 35번) — rnd 의 출력기가 마크다운 줄을 낸다.
+    # rnd origin/main 을 git show 로 읽으므로 작업 트리를 건드리지 않는다. 출력기가 아직 없거나 실패하면 한 줄로 알린다.
+    printf '## 문헌 데이터 (CaPSim · 논문 카드)\n\n'
+    lit_py="${orca_root}/rnd/scripts/.venv-data/bin/python"
+    [[ -x "${lit_py}" ]] || lit_py="python3"
+    lit_status="${orca_root}/rnd/scripts/paper_auto/daily_status.py"
+    if [[ -f "${lit_status}" ]]; then
+      "${lit_py}" "${lit_status}" --repo "${orca_root}/rnd" 2>/dev/null || printf -- '- 문헌 데이터 현황 출력 실패\n'
+    else
+      printf -- '- 문헌 데이터 현황: rnd `scripts/paper_auto/daily_status.py` 가 아직 main 에 없음\n'
+    fi
+    printf '\n'
+
     drive_state="정상"
     [[ -d "${user_home}/Library/CloudStorage/GoogleDrive-jpark@cmbiopharm.com/공유 드라이브/CMBIOPHARM" ]] || drive_state="연결 안 됨"
     simulator_state="정상"
@@ -141,6 +157,7 @@ write_report() {
     printf -- '- Orca: %s\n' "${orca_state}"
     printf -- '- Google Drive: %s\n' "${drive_state}"
     printf -- '- Mac 시뮬레이터: %s\n' "${simulator_state}"
+    python3 "${script_dir}/claude_login_check.py" --line 2>/dev/null || printf -- '- Claude 인증 만료: 확인 실패\n'
     printf -- '- 시스템 잠자기 값: `%s`\n' "${sleep_value:-확인 실패}"
     printf -- '- 디스크: %s\n' "${disk_state:-확인 실패}"
   } > "${output_file}"
