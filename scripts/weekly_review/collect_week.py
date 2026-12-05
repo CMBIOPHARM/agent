@@ -3,7 +3,9 @@
 
 - 지난주 대표 완성본: 공유 드라이브 업무일지/주간_업무중점/<지난주 월요일>주/*_업무지시_<이름>_V<n>.pdf 중 최고 V (PDFKit로 텍스트 추출).
   PDF가 없으면 같은 폴더의 주간 정리 발행본 *_주간정리_<이름>_v<n>.docx 중 최고 v(대표 검토본)를 쓴다.
-- 지난주 업무일지: 월~토 원본(daily_worklog/collect_worklogs.py 재사용)
+- 지난주 업무일지: ERP 업무일지(cmpguide.com/erp/hr 누적, agent#48)를 먼저 쓴다 — 날짜별 요약 + ERP에 직접 쓴 일지 + 원문
+  (Drive 일일 보고서 · ERP에 올린 파일, 맥 worklog-sync가 넣음). ERP를 못 읽거나 그 사람 기록이 없으면 Drive 월~토 원본
+  (daily_worklog/collect_worklogs.py 재사용)으로 대신한다. 토큰: ~/.cmb_erp_worklog_token.txt
 - rnd 리포: 지난주 월요일 이후 main 커밋 목록과 바뀐 파일(모델이 리포에서 직접 읽을 목록)
 - 사내 카톡 백업: 대표가 매주 넣는 내보내기 파일(.txt/.csv/.zip)에서 지난주 월~일 대화만(이행 지시 추출용)
 - (--memo-dir) 대표 할 일 메모: 차주 폴더의 `*메모*.txt|.md`(결과 파일 제외) — ERP 전환(agent#46) 뒤에도 있으면 읽어 최우선 반영
@@ -17,6 +19,8 @@ import re
 import subprocess
 import sys
 import unicodedata
+import urllib.parse
+import urllib.request
 import zipfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "daily_worklog"))
@@ -146,6 +150,72 @@ def kakao_week(kakao_dir, start, end):
     return used, text
 
 
+ERP_EXPORT = os.environ.get("WORKLOG_ENDPOINT", "https://cmpguide.com/erp/ingest/worklog")
+ERP_TOKEN = os.path.join(os.path.expanduser("~"), ".cmb_erp_worklog_token.txt")
+_ERP = {}
+
+
+def erp_export(monday):
+    """ERP 업무일지 내보내기(지난주 월~토). 못 읽으면 None."""
+    key = monday.isoformat()
+    if key in _ERP:
+        return _ERP[key]
+    _ERP[key] = None
+    if not os.path.exists(ERP_TOKEN) or os.environ.get("WEEKLY_NO_ERP"):
+        return None
+    q = urllib.parse.urlencode({"what": "export", "from": key, "to": (monday + dt.timedelta(days=5)).isoformat(), "full": "1"})
+    req = urllib.request.Request(ERP_EXPORT + "?" + q, headers={"X-CMB-Token": open(ERP_TOKEN, encoding="utf-8").read().strip(), "User-Agent": "cmb-weekly-review/1"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            _ERP[key] = json.loads(r.read().decode("utf-8"))
+    except Exception as e:  # 배포 전 · 네트워크 → Drive 원본으로
+        print("ERP 업무일지 읽기 실패(%s) — Drive 원본으로" % e)
+    return _ERP[key]
+
+
+def erp_week_logs(person, monday):
+    """ERP 업무일지 → week_logs와 같은 꼴. 그 사람 기록이 하나도 없으면 None(→ Drive)."""
+    d = erp_export(monday)
+    if not d:
+        return None
+    nm = unicodedata.normalize("NFC", person["name"])
+    same = lambda x: unicodedata.normalize("NFC", x.get("name") or "") == nm
+    dg = {x["day"]: x["summary"] for x in d.get("digests", []) if same(x)}
+    wl = {x["day"]: x for x in d.get("worklogs", []) if same(x)}
+    src = {}
+    for x in d.get("sources") or []:
+        if same(x):
+            src.setdefault(x["day"], []).append(x)
+    if not (dg or wl or src):
+        return None
+    parts, written, missing = [], [], []
+    for i in range(6):
+        day = monday + dt.timedelta(days=i)
+        k = day.isoformat()
+        if k not in dg and k not in wl and k not in src:
+            if i < 5:
+                missing.append(cw.kdate(day))
+            continue
+        written.append(cw.kdate(day))
+        block = ["### %s — ERP 업무일지" % cw.kdate(day)]
+        s = dg.get(k)
+        if s:
+            block.append("요약: %s" % s.get("gist", ""))
+            block += ["- 한 일: %s" % x.get("text", "") for x in s.get("did", [])]
+            block += ["- 문제: %s" % x for x in s.get("problems", [])] + ["- 다음: %s" % x for x in s.get("next", [])]
+        w = wl.get(k)
+        if w:
+            try:
+                items = json.loads(w.get("today_json") or "[]") + json.loads(w.get("tomorrow_json") or "[]")
+            except ValueError:
+                items = []
+            block.append("[ERP에 직접 쓴 일지]\n" + "\n".join(x.get("content", "") for x in items) + ("\n특이사항: " + w["issues"] if w.get("issues") else ""))
+        for x in src.get(k, []):
+            block.append("[원문 %s%s]\n%s" % (x.get("file_name") or "올린 파일", " · " + x["part"] if x.get("part") else "", (x.get("body") or "")[:cw.MAX_SECTION_CHARS]))
+        parts.append("\n".join(block))
+    return parts, written, missing
+
+
 def memo_section(memo_dir):
     """차주 폴더의 대표 할 일 메모(예: 2026-11-23주_문재훈_rnd할일_메모.txt). `_결과` 파일은 맥이 쓴 회신이라 뺀다."""
     if not memo_dir or not os.path.isdir(memo_dir):
@@ -206,7 +276,9 @@ def main():
             "rnd_head": rnd_head, "kakao_files": kakao_files, "people": []}
     for person in cw.load_people(args.people):
         directive_file, directive = latest_directive(focus_root, prev_monday, person["name"])
-        parts, written, missing = week_logs(args.raw_dir, person, prev_monday)
+        got = erp_week_logs(person, prev_monday)
+        source = "ERP 업무일지" if got else "Drive 원본"
+        parts, written, missing = got or week_logs(args.raw_dir, person, prev_monday)
         prev_fri = prev_monday + dt.timedelta(days=4)
         next_fri = next_monday + dt.timedelta(days=4)
         doc = [
@@ -222,7 +294,7 @@ def main():
             "## A. 지난주 대표 완성본(중점 기준) — %s" % (directive_file or "없음"),
             directive or "(지난주 완성본을 찾지 못함. 중점 대비 대조는 '미확인'으로 두고 업무일지 기준으로만 정리)",
             "",
-            "## B. 지난주 업무일지 원본",
+            "## B. 지난주 업무일지 (%s)" % source,
             "\n\n".join(parts) or "(지난주 업무일지 없음)",
             "",
             "## C. rnd 리포 지난주 이후 커밋과 바뀐 문서 (현재 작업 폴더가 rnd 리포다. 필요한 문서는 직접 읽는다)",
@@ -235,9 +307,9 @@ def main():
         with open(os.path.join(args.out_dir, "%s.md" % person["name"]), "w", encoding="utf-8") as fh:
             fh.write("\n".join(doc))
         meta["people"].append({"name": person["name"], "title": person["title"], "directive": directive_file,
-                               "written": written, "missing": missing})
-        print("%s %s: 완성본 %s, 일지 %d일, 미작성 %d일" % (
-            person["name"], person["title"], directive_file or "없음", len(written), len(missing)))
+                               "written": written, "missing": missing, "worklog_source": source})
+        print("%s %s: 완성본 %s, 일지 %d일(%s), 미작성 %d일" % (
+            person["name"], person["title"], directive_file or "없음", len(written), source, len(missing)))
     if args.memo_dir:
         memo_files, memo = memo_section(args.memo_dir)
         meta["memo_files"] = memo_files
