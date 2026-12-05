@@ -56,7 +56,7 @@
 
 다음 세션 · 다른 자동 작업도 이 구조를 그대로 따른다.
 
-- 날짜별 연구조사 기록은 ERP **연구개발 > '일자별 연구조사' 탭(`/erp/rnd/daily`)에만** 쌓는다. 하위 메뉴 순서는 `현황판 | R&D 현황판 · 일자별 연구조사 · 논문 원문 확보 · 인허가 현황판 | CaPSim · CMBind`.
+- 날짜별 연구조사 기록은 ERP **연구개발 > '일자별 연구조사' 탭(`/erp/rnd/daily`)에만** 쌓는다. 하위 메뉴 순서는 `현황판 | R&D 현황판 · 일자별 연구조사 · 논문 원문 확보 · 보유 논문 · 분석 데이터 · 인허가 현황판 | CaPSim · CMBind`(보유 논문 · 분석 데이터는 agent#40, §12).
 - R&D 현황판이나 다른 화면에 '어제 연구조사' · '어제 · 오늘 연구조사' 같은 별도 칸을 **다시 만들지 않는다**. 비슷한 요청이 오면 이 탭에 항목 · 원천을 더하는 방식으로 처리하고, 구조를 바꿔야 하면 대표에게 먼저 묻는다.
 - 매일 항목: 맥 `com.cmbiopharm.rnd-daily`가 그날(KST) 연구 레포(rnd · hocl · whitlockite-paper, 모든 브랜치) 커밋과 바뀐 연구 md를 모아 Claude로 요약(한눈에 1~2줄 · 실험 · 조사 · 도구 · 저녁 · 이어서 할 것 + 근거 문서 GitHub 원문 링크)해 보낸다. 탭은 ERP D1을 바로 읽으므로 **그날 항목을 더하는 데 재배포는 필요 없다**. 화면 · API를 바꿀 때만 배포한다.
 - 문헌감시 일일 수집 · 야간 문헌 · Elicit 정리 · 논문 자동 반영 · 논문 분석 카드 같은 연구조사 산출물은 연구 레포에 md로 커밋하면 그날 항목에 자동으로 들어온다. 새 원천을 붙이려면 ERP `rnd_daily/collect_rnd_daily.py`를 고치고 `bash rnd_daily/register_rnd_daily_mac.sh`로 다시 등록한다(맥 사본 `~/Library/Application Support/CMBIOPHARM/rnd-daily/bin/`).
@@ -73,3 +73,11 @@
 - 주제 · 목표의 원본은 rnd `scripts/dashboard/core_topics.json`. 주제와 목표값은 rnd에 이미 있는 문서(설계서 · 계획서 · 과제 성과지표 · 고객 규격)에서만 옮기고 `target_source`에 경로를 적는다. 맥이 목표를 지어내지 않는다 — 문서에 없으면 `target: null`(화면 '목표 미정', 회색 점선 막대)로 두고 대표에게 묻는다.
 - 현재값: 실측 기록(연구일지 · 배치 결과 md)은 같은 파일 `series`에 로트 · 날짜 · 근거 경로와 함께 더하고, CaPSim 사내 실측(`scripts/capsim/data/inhouse.json`)에 있는 지표는 `auto` 규칙으로 생성 때마다 자동으로 읽는다. 새 실측이 연구일지에 들어오면 그 주제 `series`에 한 줄을 더하는 것이 갱신 방법이다.
 - 원본: ERP 저장소 `README.md` '연구개발 화면' 절 · `AGENTS.md` 9항, rnd `scripts/dashboard/README.md` '핵심 연구주제 달성도' 절.
+
+## 12. 연구개발 '보유 논문 · 분석 데이터' 화면 구성 상시 규칙 (대표 지시 2026-12-04, agent#40)
+
+- **'논문 원문 확보' 바로 옆 중제목 '보유 논문 · 분석 데이터'(`/erp/rnd/library`)** = ① 요약 칸(보유 n편 · 분석 완료(카드) · 데이터 추출 편/점 · CaPSim 모델에 쓰인 점 · 분석 대기 · 읽기 실패 사유) ② 깔때기(보유 → 읽힘 → 분석 카드 → 수치 추출 → CaPSim 반영) ③ 보유 논문 표(검색 · 필터 · 정렬, 제목 → Drive 원문, 카드 보기) ④ 물성별 산포도(문헌 자동 · 손확인 · 사내 실측 · CaPSim 곡선, 점 → 원문 문장 · 논문 링크) ⑤ 물성별 · 주제별 막대 + 다음 우선순위. 미확보 목록 · 원문 올리기는 '논문 원문 확보' 탭에만 두고, 보유 논문 현황을 R&D 현황판 메인이나 원문 확보 탭에 따로 다시 만들지 않는다.
+- 자동 갱신: rnd paper-auto(맥 `com.cmbiopharm.paper-auto`, 1시간)가 `scripts/paper_auto/paper_library.py`로 rnd main `논문/paper_library.json`을 만들고 **바뀐 때만** 커밋 → 기존 `erp_deploy_mac.sh` 재배포. 새 정기 작업을 따로 만들지 않는다.
+- 유출 검사 필수: 목록 파일에 사내 실측(배치 ID) · 고객사명(denylist) · 사내 유통 문구 · 이메일 · 기기 경로가 있으면 이름을 가리거나 쓰지 않는다(fail-closed). 사내 실측 점은 화면에서만 (x, y)로 겹치고 배치 번호는 넣지 않는다.
+- 화면 생성기는 rnd `scripts/dashboard/build_paper_library_page.py`(ERP `build_rnd_pages.py`의 `library`)에서 고친다. 원본: ERP `AGENTS.md` 10항 · `README.md` 연구개발 화면 절, rnd `scripts/paper_auto/README.md` '보유 논문' 절.
+- 숫자가 0인 논문을 줄이는 2단계(표 · 그림 · 본문을 Claude로 읽는 보조 추출)는 대표 결정 전에는 만들지 않는다.
