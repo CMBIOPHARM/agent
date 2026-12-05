@@ -128,6 +128,19 @@ write_report() {
       fi
     done < "${registry}"
 
+    # 문헌 데이터(CaPSim 문헌 · 논문 카드 · 실험 행 검증, 대표 지시 2026-12-05 보고 35번) — rnd 의 출력기가 마크다운 줄을 낸다.
+    # rnd origin/main 을 git show 로 읽으므로 작업 트리를 건드리지 않는다. 출력기가 아직 없거나 실패하면 한 줄로 알린다.
+    printf '## 문헌 데이터 (CaPSim · 논문 카드)\n\n'
+    lit_py="${orca_root}/rnd/scripts/.venv-data/bin/python"
+    [[ -x "${lit_py}" ]] || lit_py="python3"
+    lit_status="${orca_root}/rnd/scripts/paper_auto/daily_status.py"
+    if [[ -f "${lit_status}" ]]; then
+      "${lit_py}" "${lit_status}" --repo "${orca_root}/rnd" 2>/dev/null || printf -- '- 문헌 데이터 현황 출력 실패\n'
+    else
+      printf -- '- 문헌 데이터 현황: rnd `scripts/paper_auto/daily_status.py` 가 아직 main 에 없음\n'
+    fi
+    printf '\n'
+
     drive_state="정상"
     [[ -d "${user_home}/Library/CloudStorage/GoogleDrive-jpark@cmbiopharm.com/공유 드라이브/CMBIOPHARM" ]] || drive_state="연결 안 됨"
     simulator_state="정상"
