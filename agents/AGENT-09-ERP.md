@@ -11,8 +11,9 @@
 ## 2. 실행 조건과 주기
 
 - 대표 지시가 있을 때. 윈도우에서는 `CMBIOPHARM/erp`에 `mac-작업` 라벨 Issue로 맡기면 Agent 08이 맥에서 실행한다.
-- ERP 코드 배포의 정기 자동 실행은 없다. 정기 백업 등 자동화가 필요하면 역할 문서와 `config/`에 먼저 기록한다.
+- ERP 코드 배포의 정기 자동 실행은 아래 주 1회 연구개발 화면 재배포 외에는 없다. 정기 백업 등 자동화가 필요하면 역할 문서와 `config/`에 먼저 기록한다.
 - 예외(데이터만 보냄, 배포 아님): 맥 LaunchAgent `com.cmbiopharm.rnd-daily`가 매일 20:40(그날) · 07:30(전날 보충)에 연구 레포 커밋 · 연구 md를 모아 '일자별 연구조사' 항목을 `POST /erp/ingest/rnd-daily`로 보낸다(아래 §10).
+- 예외(주 1회 재배포, 대표 승인 2026-12-04 agent#38): 맥 LaunchAgent `com.cmbiopharm.rnd-weekly`가 **매주 월요일 08:30 KST**에 erp `rnd_weekly/run_rnd_weekly_mac.sh`를 돌린다 — rnd main 생성기 시험 → 핵심 연구주제 달성도를 그 주차로 rnd `scripts/dashboard/core_topics_weekly.json`에 기록(이 파일 하나만 커밋 · rnd main fast-forward 푸시) → project main `erp_deploy_mac.sh`로 ERP main 시험 전 묶음 통과 시에만 연구개발 화면 재생성 · 배포. 실패하면 배포하지 않고 agent 저장소에 '[자동 알림] ERP 연구개발 주간 재배포 실패' 이슈를 연다. 일별 재배포는 하지 않는다. 기록 `~/Library/Application Support/CMBIOPHARM/rnd-weekly/run.log` · `last_run.json`.
 - rnd main `paper-auto`(1시간)는 새 논문 PDF가 있을 때 project `사업/자동화/맥미니/erp_deploy_mac.sh`로 ERP를 재배포한다. 이 스크립트는 `CMBIOPHARM/erp` main을 배포한다(project PR #8 병합, 2026-12-04).
 - 논문 분석 카드(agent#39, rnd PR #6): ERP '논문 원문 확보'에서 올린 논문은 같은 paper-auto가 rnd `scripts/paper_auto/paper_cards.py`로 카드를 만들어 rnd main `논문/분석카드/`에 커밋하고 곧바로 재배포한다. 카드는 **배포 때 Worker에 고정**되므로 카드가 main에 있는데 화면이 '분석 대기'면 재배포가 안 된 것이다 — paper-auto는 main 카드 목록이 마지막 배포본과 다르면 다음 실행에서 다시 배포한다. 새로 올린 논문(48시간 안)은 하루 상한 없이 다음 실행에 분석하고, 모델 실패는 매 실행 재시도 → 3회째 요약 없는 카드로 닫고 `CMBIOPHARM/agent`에 알림 Issue(`mac-작업` + `mac-확인필요`)를 낸다. ERP 배포 3회 연속 실패도 같은 방식으로 알린다. 자세한 것은 rnd `scripts/paper_auto/README.md`.
 
@@ -65,6 +66,8 @@
 ## 11. 연구개발 'R&D 현황판' 구조 상시 규칙 (대표 지시 2026-12-04, agent#35)
 
 - **메인 = 핵심 연구주제 달성도.** R&D 현황판(`/erp/rnd/dashboard`) 첫 화면은 주제당 카드 하나(목표 대비 현재 최고 실측값 진행 막대 · 큰 숫자 · 실측 3점 이상이면 최근 추이 선그래프 · 다음 할 일)와 맨 위 요약 한 줄 "핵심 주제 n개 중 달성 a · 근접 b · 미달 c"다. 그 아래 기존 누적 수 칸 · 갱신 상태 · 차트는 그대로 둔다.
+- **달성도는 주차별로 관리한다**(대표 지시 2026-12-04, agent#38). 위 주 1회 작업이 갱신마다 그 주차(ISO, 예 2026-W50)로 주제별 달성도를 저장하고, 카드에 최근 10주(8~12주 범위) 주차별 달성도 막대, 맨 위 요약 줄에 평균 달성도 · '지난주 대비 ±n%p'를 보인다. 기록 전 지난 주는 실측 날짜로 재구성해 옅게 그린다. `core_topics_weekly.json`은 손으로 고치지 않는다.
+- 판정 규칙(대표 답 2026-12-04, agent#38): 주제는 **7개**(KIMS β-TCP 분말은 고객 납품 건이라 넣지 않는다). 지표가 둘인 주제(필러 pH: 24 h 용출 pH · 건조분 10 wt% pH)는 **둘 다 만족해야 '달성'**. 단계형 주제(골이식 과립 '공정 픽스', 토끼 골형성률은 참고 · 결과 대기 · 집계 제외)는 판정 단계 도달 = 달성이고 미래 일정('2027.02 공정 고정' 등)을 쓰지 않는다. 1차 · 최종 2단계 목표는 1차로 판정하고 최종은 눈금만(분산액 SCCS 95.8 %). 레진 충진은 메스실린더 탭 밀도로 판정하고 5 mL 칼럼 목표를 옮겨 쓰지 않는다.
 - **메인에 '논문 원문 확보' 영역(확보율 · 상태별 수 · 미확보 목록 · 원문 확보 요청 칸)을 다시 만들지 않는다 — 중제목 '논문 원문 확보' 탭과 중복.** 그 내용은 탭(`/erp/rnd/papers`, 생성기 `--part papers` 화면)에서만 본다.
 - 생성: rnd `scripts/dashboard/build_dashboard.py --part main`(메인) · `--part papers`(논문 탭)을 ERP `build_rnd_pages.py`가 배포 때마다 돌린다. 메인에 원문 확보 영역이 섞여 오면 `build_rnd_pages.py`가 그 화면을 실패로 처리한다. Drive 단독본(`--part all`)은 탭이 없으므로 전부 싣는다.
 - 주제 · 목표의 원본은 rnd `scripts/dashboard/core_topics.json`. 주제와 목표값은 rnd에 이미 있는 문서(설계서 · 계획서 · 과제 성과지표 · 고객 규격)에서만 옮기고 `target_source`에 경로를 적는다. 맥이 목표를 지어내지 않는다 — 문서에 없으면 `target: null`(화면 '목표 미정', 회색 점선 막대)로 두고 대표에게 묻는다.
